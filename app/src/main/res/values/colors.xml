@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 背景预设（浅色） -->
+    <!-- 薄荷白 -->
+    <color name="bg0_top">#E9F8F1</color>
+    <color name="bg0_bottom">#FCFFFD</color>
+    <color name="bg0_card">#FFFFFF</color>
+    <color name="bg0_stroke">#EAF0ED</color>
+    <color name="bg0_cell">#F2F5F3</color>
+    <color name="bg0_segstroke">#E3EDE7</color>
+    <color name="bg0_segtext">#5C7A6C</color>
+    <!-- 樱粉 -->
+    <color name="bg1_top">#FDEFF4</color>
+    <color name="bg1_bottom">#FFFCFE</color>
+    <color name="bg1_card">#FFFFFF</color>
+    <color name="bg1_stroke">#F1E3E9</color>
+    <color name="bg1_cell">#F7EEF1</color>
+    <color name="bg1_segstroke">#EEDCE4</color>
+    <color name="bg1_segtext">#7A5C67</color>
+    <!-- 天青 -->
+    <color name="bg2_top">#E9F3FB</color>
+    <color name="bg2_bottom">#FBFDFF</color>
+    <color name="bg2_card">#FFFFFF</color>
+    <color name="bg2_stroke">#E1EBF3</color>
+    <color name="bg2_cell">#EEF4F9</color>
+    <color name="bg2_segstroke">#DCE7F0</color>
+    <color name="bg2_segtext">#4F6577</color>
+    <!-- 暖沙 -->
+    <color name="bg3_top">#FBF1E4</color>
+    <color name="bg3_bottom">#FFFCF8</color>
+    <color name="bg3_card">#FFFFFF</color>
+    <color name="bg3_stroke">#F0E5D6</color>
+    <color name="bg3_cell">#F5EDE3</color>
+    <color name="bg3_segstroke">#EADCCB</color>
+    <color name="bg3_segtext">#6F6152</color>
+    <!-- 淡紫 -->
+    <color name="bg4_top">#F1EDFD</color>
+    <color name="bg4_bottom">#FEFDFF</color>
+    <color name="bg4_card">#FFFFFF</color>
+    <color name="bg4_stroke">#E7E1F7</color>
+    <color name="bg4_cell">#F4F0FC</color>
+    <color name="bg4_segstroke">#E2DBF3</color>
+    <color name="bg4_segtext">#645B7A</color>
+    <!-- 雾灰 -->
+    <color name="bg5_top">#F0F2F2</color>
+    <color name="bg5_bottom">#FCFDFD</color>
+    <color name="bg5_card">#FFFFFF</color>
+    <color name="bg5_stroke">#E6EAEA</color>
+    <color name="bg5_cell">#F1F3F3</color>
+    <color name="bg5_segstroke">#E2E6E6</color>
+    <color name="bg5_segtext">#5E6A64</color>
+
+    <!-- 强调色预设（浅色） -->
+    <color name="a0">#22C55E</color>
+    <color name="a0_deep">#12996A</color>
+    <color name="a0_soft">#E9F9F1</color>
+    <color name="a1">#3B82F6</color>
+    <color name="a1_deep">#1D4ED8</color>
+    <color name="a1_soft">#E8F1FE</color>
+    <color name="a2">#8B5CF6</color>
+    <color name="a2_deep">#6D28D9</color>
+    <color name="a2_soft">#F1EBFE</color>
+    <color name="a3">#F97316</color>
+    <color name="a3_deep">#C2410C</color>
+    <color name="a3_soft">#FEF1E6</color>
+    <color name="a4">#EC4899</color>
+    <color name="a4_deep">#BE185D</color>
+    <color name="a4_soft">#FDEBF3</color>
+    <color name="a5">#14B8A6</color>
+    <color name="a5_deep">#0F766E</color>
+    <color name="a5_soft">#E4F7F4</color>
+
+    <!-- 深色（墨绿灰，非死黑，固定配色） -->
+    <color name="dark_bg_top">#1A2521</color>
+    <color name="dark_bg_bottom">#121A17</color>
+    <color name="dark_card">#202C27</color>
+    <color name="dark_card_stroke">#2C3A34</color>
+    <color name="dark_text_main">#E8F1EC</color>
+    <color name="dark_text_sub">#98B1A6</color>
+    <color name="dark_text_faint">#7D948A</color>
+    <color name="dark_text_disabled">#46564F</color>
+    <color name="dark_cell_plain">#28352F</color>
+    <color name="dark_pill_plain">#28352F</color>
+    <color name="dark_seg_off">#24312B</color>
+    <color name="dark_seg_stroke">#31403A</color>
+    <color name="dark_seg_text">#A9C2B6</color>
+    <color name="dark_check_stroke">#3C4E46</color>
+    <color name="dark_accent">#4ADE80</color>
+    <color name="dark_accent_deep">#22C55E</color>
+    <color name="dark_accent_soft">#24382E</color>
+    <color name="dark_on_accent">#0B1512</color>
+</resources>

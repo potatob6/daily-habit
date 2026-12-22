@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="bgTop" format="color"/>
+    <attr name="bgBottom" format="color"/>
+    <attr name="card" format="color"/>
+    <attr name="cardStroke" format="color"/>
+    <attr name="textMain" format="color"/>
+    <attr name="textSub" format="color"/>
+    <attr name="textFaint" format="color"/>
+    <attr name="textDisabled" format="color"/>
+    <attr name="cellPlain" format="color"/>
+    <attr name="pillPlain" format="color"/>
+    <attr name="segOff" format="color"/>
+    <attr name="segStroke" format="color"/>
+    <attr name="segText" format="color"/>
+    <attr name="checkStroke" format="color"/>
+    <attr name="accent" format="color"/>
+    <attr name="accentDeep" format="color"/>
+    <attr name="accentSoft" format="color"/>
+    <attr name="onAccent" format="color"/>
+</resources>

@@ -1,0 +1,23 @@
+# Gradle / 构建产物
+.gradle/
+build/
+app/build/
+captures/
+
+# 本机 SDK 路径（因机器而异，不要提交）
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.hprof
+
+# Android / JVM 杂项
+.DS_Store
+*.log
+.externalNativeBuild/
+.cxx/
+
+# 说明：keystore/dailyhabits.jks 与 release APK 有意保留在版本库里，
+# 这样换机器重新构建也能沿用同一个签名（覆盖安装不丢数据）。
+# 如果把仓库推到公开远程，请先把 keystore/ 和 README 里的口令挪走。
