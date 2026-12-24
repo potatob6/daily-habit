@@ -1,12 +1,14 @@
-# 每日坚持 v3.8（Android）
+# 每日坚持 v3.9（Android）
+
+**[中文](README.md) | [English](README.en.md)**
 
 多习惯打卡 App：可以添加多个每日习惯，每个习惯独立打卡、独立统计；全部历史日期都能查看和补卡。
-纯本地 SQLite 存储，无网络权限、无广告、无账号。
+纯本地 SQLite 存储，无网络权限、无广告、无账号。**中英双语界面，可跟随系统或手动指定。**
 
 ## 安装
-- 包名：`com.doubao.habit`　版本：3.8（versionCode 20）
+- 包名：`com.doubao.habit`　版本：3.9（versionCode 21）
 - 最低系统：Android 8.0（API 26），targetSdk 34
-- 文件：`每日坚持-v3.8-release.apk`（release 构建 + v2 签名，`apksigner verify` 通过）
+- 文件：`每日坚持-v3.9-release.apk`（release 构建 + v2 签名，`apksigner verify` 通过）
 - 与 v1.0 同一个签名证书，可以直接覆盖安装，**v1.0 的打卡记录会自动迁移进 SQLite**。
 
 ## 界面与操作
@@ -38,7 +40,7 @@
 3. **打卡热力图**（全部记录页上滑进入，第三层页面）
    - 最近 500 天，GitHub 提交热力图式的大网格：一列一周、一行一天（周一在最上），左右滑动看更早
    - 只区分「打卡 / 未打卡」两态，不做颜色深浅；已打卡填强调色，未打卡填浅灰
-   - 列顶自动标注月份（某周含 1 号就标）；标题栏居中，左上角 `‹ 返回`
+   - 列顶自动标注月份（某周含 1 号就标，标签按当前语言渲染）；标题栏居中，左上角 `‹ 返回`
    - 头部三行信息，两套连续天数口径用文字明确区分：
      - `最近 500 天 · 完成 N 天 · X%`
      - `最近 500 天最长持续 A 天 · 起始于 YYYY年M月D日`（与网格同区间，滑动窗口、可跨年）
@@ -52,8 +54,22 @@
 110 片纸片的坐标每帧直接由 t 算出；颜色取当前强调色 + 金/粉/蓝/紫点缀，
 所以换主题色后彩旗颜色也跟着变。详情页从大圆按钮中心炸，首页从被点的小圆圈炸。
 
+## 多语言（v3.9 新增）
+- 设置页 → **语言 / Language**：`跟随系统`（默认）/ `中文（简体）` / `English`，切换后全 App 立刻按新语言重画，重启仍保留。
+- 实现方式：语言偏好存在 `ui_prefs`，每个 Activity 在 `attachBaseContext` 里用只改了 `locale` 的
+  `Configuration` 调 `createConfigurationContext` 重建 Context，因此 `getString` / 布局里的 `@string`
+  全部走对应语言，**不需要 AppCompat，也不改系统语言**。
+- 资源分层：`values/strings.xml` = English（系统语言不是中文时的兜底），`values-zh/strings.xml` = 简体中文。
+- 本地化范围：界面标题、按钮、提示、弹窗、Toast、空态文案、图例、周几表头、月份/年份标题、
+  主题色与背景预设名称、导入导出结果、备份文件头部注释。
+- 日期与月份不是硬编码中文：`DateTimeFormatter` 的 pattern 也放在资源里
+  （`M月d日 EEEE` / `MMM d, EEEE` 等），所以英文界面下是 `Dec 19, Saturday`。
+- 备份文件**格式与语言无关**（`HABIT` / `CHECK` 行不变），只有 `#` 注释按导出时的语言写，
+  所以中文导出的备份可以在英文界面里原样导入。
+
 ## 设置页（首页右上角「⚙ 设置」）
 - **外观模式**：跟随系统 / 常驻浅色 / 常驻深色，切换后全 App 立刻重画，重启仍保留。
+- **语言**：跟随系统 / 中文（简体）/ English。
 - **双层配色（只作用于浅色模式）**
   - 第一层「界面强调色」：森林绿 / 晴空蓝 / 葡萄紫 / 落日橙 / 樱花粉 / 湖水青
     —— 影响按钮、勾选圈、日历绿点、强调文字。
@@ -159,12 +175,22 @@ APK 输出在 `app/build/outputs/apk/release/app-release.apk`。
 ```
 app/src/main/java/com/doubao/habit/
 ├── Db.java                  SQLiteOpenHelper + 全部读写逻辑（含 v1 数据迁移）
+├── Backup.java              txt 备份的生成与解析（文案按当前语言）
+├── Ui.java                  主题/配色/语言偏好、转场时长换算
 ├── MainActivity.java        习惯清单 / 新增 / 重命名 / 删除
 ├── HabitDetailActivity.java 单习惯详情（大按钮打卡）
 ├── SwipeUpLayout.java       可上滑的容器（详情页：上滑进全部记录）
 ├── SwipeDismissLayout.java  可下滑关闭的容器（全部记录/热力图页：下滑返回）
 ├── SwipeNavLayout.java      上下双向翻页容器（全部记录页：上滑进热力图、下滑回详情）
+├── RippleView.java          待机涟漪（整屏绘制，7s 一圈）
+├── ConfettiView.java        打卡彩旗动画（Canvas 自绘 110 片纸片）
+├── SettingsActivity.java    设置（外观 / 语言 / 配色 / 备份）
 ├── HeatmapActivity.java     打卡热力图（最近 500 天网格）
 ├── HeatmapView.java         热力图自绘（72 列 × 7 行，Canvas 绘制）
-└── HistoryActivity.java     全部记录（月历 + 逐日列表，任意补卡）
+└── HistoryActivity.java     全部记录（月历 / 全年 / 逐日列表，任意补卡）
+
+app/src/main/res/
+├── values/strings.xml       English（默认兜底）
+├── values-zh/strings.xml    简体中文
+└── values/{attrs,colors,themes,styles}.xml
 ```

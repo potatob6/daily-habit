@@ -2,6 +2,7 @@ package com.doubao.habit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -19,18 +20,20 @@ import java.io.OutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/** 设置：外观模式（跟随系统 / 常驻浅色 / 常驻深色）+ 浅色模式的主题色。 */
+/** 设置：外观模式 + 语言 + 浅色主题的强调色/背景 + 数据备份。 */
 public class SettingsActivity extends Activity {
 
     private static final int REQ_EXPORT = 101;
     private static final int REQ_IMPORT = 102;
 
     private int appliedTheme;
+    private String appliedLang;
     private Db db;
     private String pendingExportText;
     private TextView tvAccentName, tvBgName;
     private LinearLayout bgSwatchBox;
     private TextView checkSystem, checkLight, checkDark;
+    private TextView checkLangSystem, checkLangZh, checkLangEn;
     private LinearLayout swatchBox;
 
     private int px(float dp) {
@@ -38,10 +41,16 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         appliedTheme = Ui.themeRes(this);
+        appliedLang = Ui.lang(this);
         setContentView(R.layout.activity_settings);
 
         db = Db.get(this);
@@ -51,6 +60,9 @@ public class SettingsActivity extends Activity {
         checkSystem = findViewById(R.id.checkSystem);
         checkLight = findViewById(R.id.checkLight);
         checkDark = findViewById(R.id.checkDark);
+        checkLangSystem = findViewById(R.id.checkLangSystem);
+        checkLangZh = findViewById(R.id.checkLangZh);
+        checkLangEn = findViewById(R.id.checkLangEn);
         swatchBox = findViewById(R.id.swatchBox);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
@@ -58,18 +70,25 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.rowLight).setOnClickListener(v -> pickMode(Ui.MODE_LIGHT));
         findViewById(R.id.rowDark).setOnClickListener(v -> pickMode(Ui.MODE_DARK));
 
+        findViewById(R.id.rowLangSystem).setOnClickListener(v -> pickLang(Ui.LANG_SYSTEM));
+        findViewById(R.id.rowLangZh).setOnClickListener(v -> pickLang(Ui.LANG_ZH));
+        findViewById(R.id.rowLangEn).setOnClickListener(v -> pickLang(Ui.LANG_EN));
+
         findViewById(R.id.rowExport).setOnClickListener(v -> startExport());
         findViewById(R.id.rowImport).setOnClickListener(v -> startImport());
 
         renderMode();
+        renderLang();
         renderSwatches();
         renderBgSwatches();
+        ((TextView) findViewById(R.id.tvFooter)).setText(
+                getString(R.string.set_footer, getString(R.string.app_version)));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (Ui.themeRes(this) != appliedTheme) {
+        if (!appliedLang.equals(Ui.lang(this)) || Ui.themeRes(this) != appliedTheme) {
             recreate();
         }
     }
@@ -80,11 +99,24 @@ public class SettingsActivity extends Activity {
         recreate(); // 立刻按新外观重画
     }
 
+    private void pickLang(String lang) {
+        if (Ui.lang(this).equals(lang)) return;
+        Ui.setLang(this, lang);
+        recreate(); // 立刻按新语言重画（上一级页面在 onResume 里也会跟着重建）
+    }
+
     private void renderMode() {
         int mode = Ui.mode(this);
         checkSystem.setVisibility(mode == Ui.MODE_SYSTEM ? View.VISIBLE : View.GONE);
         checkLight.setVisibility(mode == Ui.MODE_LIGHT ? View.VISIBLE : View.GONE);
         checkDark.setVisibility(mode == Ui.MODE_DARK ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderLang() {
+        String lang = Ui.lang(this);
+        checkLangSystem.setVisibility(Ui.LANG_SYSTEM.equals(lang) ? View.VISIBLE : View.GONE);
+        checkLangZh.setVisibility(Ui.LANG_ZH.equals(lang) ? View.VISIBLE : View.GONE);
+        checkLangEn.setVisibility(Ui.LANG_EN.equals(lang) ? View.VISIBLE : View.GONE);
     }
 
     private void renderSwatches() {
@@ -101,7 +133,7 @@ public class SettingsActivity extends Activity {
             dot.setTextSize(15);
             dot.setTypeface(Typeface.DEFAULT_BOLD);
             dot.setTextColor(0xFFFFFFFF);
-            dot.setText(i == selected ? "✓" : "");
+            dot.setText(i == selected ? getString(R.string.check_mark) : "");
 
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.OVAL);
@@ -109,30 +141,30 @@ public class SettingsActivity extends Activity {
             bg.setStroke(px(i == selected ? 3 : 1),
                     i == selected ? Ui.col(this, R.attr.textMain) : Ui.col(this, R.attr.cardStroke));
             dot.setBackground(bg);
-            dot.setContentDescription(Ui.ACCENT_NAMES[i]);
+            dot.setContentDescription(Ui.accentName(this, i));
 
             dot.setOnClickListener(v -> {
                 if (Ui.accentIndex(this) == idx) return;
                 Ui.setAccentIndex(this, idx);
                 if (Ui.isDark(this)) {
-                    Toast.makeText(this, "已保存，「" + Ui.ACCENT_NAMES[idx] + "」在浅色模式下生效",
+                    Toast.makeText(this, getString(R.string.set_accent_saved, Ui.accentName(this, idx)),
                             Toast.LENGTH_SHORT).show();
                 }
                 recreate();
             });
             swatchBox.addView(dot);
         }
-        tvAccentName.setText(Ui.ACCENT_NAMES[selected]);
+        tvAccentName.setText(Ui.accentName(this, selected));
     }
 
     // ---------------- 数据备份 ----------------
 
     private void startExport() {
-        pendingExportText = Backup.build(db);
+        pendingExportText = Backup.build(db, this);
         if (db.habits().isEmpty()) {
-            Toast.makeText(this, "现在还没有任何数据，导出的是空备份", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.set_export_empty, Toast.LENGTH_SHORT).show();
         }
-        String name = "每日坚持-备份-"
+        String name = getString(R.string.backup_file_prefix)
                 + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + ".txt";
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -141,7 +173,7 @@ public class SettingsActivity extends Activity {
         try {
             startActivityForResult(i, REQ_EXPORT);
         } catch (Exception e) {
-            Toast.makeText(this, "没有可用的文件选择器：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.set_no_picker, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -153,7 +185,7 @@ public class SettingsActivity extends Activity {
         try {
             startActivityForResult(i, REQ_IMPORT);
         } catch (Exception e) {
-            Toast.makeText(this, "没有可用的文件选择器：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.set_no_picker, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -167,7 +199,7 @@ public class SettingsActivity extends Activity {
         } else if (requestCode == REQ_IMPORT) {
             String text = readText(uri);
             if (text == null) {
-                Toast.makeText(this, "读取文件失败", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.set_read_failed, Toast.LENGTH_LONG).show();
                 return;
             }
             askImportMode(text);
@@ -183,12 +215,12 @@ public class SettingsActivity extends Activity {
                 // 个别文件提供方不支持 "wt"（截断写），退回普通写模式
             }
             if (os == null) os = getContentResolver().openOutputStream(uri, "w");
-            if (os == null) throw new IllegalStateException("无法打开输出流");
+            if (os == null) throw new IllegalStateException("no output stream");
             os.write(text.getBytes("UTF-8"));
             os.flush();
-            Toast.makeText(this, "导出成功，已保存到你选择的位置", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.set_export_ok, Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "导出失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.set_export_fail, e.getMessage()), Toast.LENGTH_LONG).show();
         } finally {
             if (os != null) try { os.close(); } catch (Exception ignored) { }
         }
@@ -218,49 +250,48 @@ public class SettingsActivity extends Activity {
 
     private void askImportMode(final String text) {
         new AlertDialog.Builder(this)
-                .setTitle("怎么导入？")
-                .setMessage("合并：保留现有数据，同名习惯的记录合到一起\n覆盖：先清空现在所有习惯和记录，再写入备份内容")
-                .setPositiveButton("合并", (d, w) -> runImport(text, false))
-                .setNegativeButton("覆盖", (d, w) -> {
+                .setTitle(R.string.set_import_title)
+                .setMessage(R.string.set_import_msg)
+                .setPositiveButton(R.string.set_import_merge, (d, w) -> runImport(text, false))
+                .setNegativeButton(R.string.set_import_replace, (d, w) -> {
                     new AlertDialog.Builder(this)
-                            .setTitle("确定覆盖？")
-                            .setMessage("现有全部习惯和打卡记录都会被删除，无法恢复。")
-                            .setPositiveButton("确认覆盖", (d2, w2) -> runImport(text, true))
-                            .setNegativeButton("取消", null)
+                            .setTitle(R.string.set_confirm_replace_title)
+                            .setMessage(R.string.set_confirm_replace_msg)
+                            .setPositiveButton(R.string.set_confirm_replace_ok, (d2, w2) -> runImport(text, true))
+                            .setNegativeButton(R.string.cancel, null)
                             .show();
                 })
-                .setNeutralButton("取消", null)
+                .setNeutralButton(R.string.cancel, null)
                 .show();
     }
 
     private void runImport(String text, boolean replace) {
-        Backup.Result r = Backup.importText(db, text, replace);
+        Backup.Result r = Backup.importText(this, db, text, replace);
         if (!r.ok()) {
             new AlertDialog.Builder(this)
-                    .setTitle("导入失败")
-                    .setMessage(r.error)
-                    .setPositiveButton("知道了", null)
+                    .setTitle(R.string.set_import_failed)
+                    .setMessage(r.errorRes != 0 ? getString(r.errorRes) : "")
+                    .setPositiveButton(R.string.got_it, null)
                     .show();
             return;
         }
         StringBuilder msg = new StringBuilder();
-        msg.append(replace ? "已覆盖导入：" : "已合并导入：");
-        msg.append("\n· 新增习惯 ").append(r.habitsAdded).append(" 个");
-        msg.append("\n· 新增打卡记录 ").append(r.checksAdded).append(" 条");
-        if (r.skipped > 0) msg.append("\n· 跳过无法识别的行 ").append(r.skipped).append(" 行");
-        msg.append("\n\n备份里共 ").append(r.habitsInFile).append(" 个习惯、")
-                .append(r.checksInFile).append(" 条记录。");
+        msg.append(getString(replace ? R.string.set_import_replaced : R.string.set_import_merged));
+        msg.append(getString(R.string.set_import_added_habits, r.habitsAdded));
+        msg.append(getString(R.string.set_import_added_checks, r.checksAdded));
+        if (r.skipped > 0) msg.append(getString(R.string.set_import_skipped, r.skipped));
+        msg.append(getString(R.string.set_import_file_total, r.habitsInFile, r.checksInFile));
         new AlertDialog.Builder(this)
-                .setTitle("导入完成")
+                .setTitle(R.string.set_import_done)
                 .setMessage(msg.toString())
-                .setPositiveButton("好的", null)
+                .setPositiveButton(R.string.ok, null)
                 .show();
     }
 
     private void renderBgSwatches() {
         bgSwatchBox.removeAllViews();
         final int selected = Ui.bgIndex(this);
-        for (int i = 0; i < Ui.BG_NAMES.length; i++) {
+        for (int i = 0; i < Ui.BG_TOP.length; i++) {
             final int idx = i;
             LinearLayout wrap = new LinearLayout(this);
             wrap.setGravity(Gravity.CENTER);
@@ -276,8 +307,8 @@ public class SettingsActivity extends Activity {
             box.setTextSize(16);
             box.setTypeface(Typeface.DEFAULT_BOLD);
             box.setTextColor(0xFF123A2C);
-            box.setText(i == selected ? "✓" : "");
-            box.setContentDescription(Ui.BG_NAMES[i]);
+            box.setText(i == selected ? getString(R.string.check_mark) : "");
+            box.setContentDescription(Ui.bgName(this, i));
 
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{Ui.BG_TOP[i], Ui.BG_BOTTOM[i]});
@@ -291,13 +322,13 @@ public class SettingsActivity extends Activity {
                 if (Ui.bgIndex(this) == idx) return;
                 Ui.setBgIndex(this, idx);
                 if (Ui.isDark(this)) {
-                    Toast.makeText(this, "已保存，背景在浅色模式下生效", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.set_bg_saved, Toast.LENGTH_SHORT).show();
                 }
                 recreate();
             });
             wrap.addView(box);
             bgSwatchBox.addView(wrap);
         }
-        tvBgName.setText(Ui.BG_NAMES[selected]);
+        tvBgName.setText(Ui.bgName(this, selected));
     }
 }

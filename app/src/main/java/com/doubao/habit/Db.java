@@ -238,8 +238,12 @@ public class Db extends SQLiteOpenHelper {
         return s == null ? null : LocalDate.parse(s, FMT);
     }
 
-    /** 从 1.0 版本的 SharedPreferences 导入旧数据（仅当数据库为空时执行一次）。 */
-    public void importLegacyIfNeeded(android.content.SharedPreferences legacy) {
+    /**
+     * 从 1.0 版本的 SharedPreferences 导入旧数据（仅当数据库为空时执行一次）。
+     *
+     * @param defaultName 旧数据没存名字时用的默认习惯名（由调用方按当前语言传入）
+     */
+    public void importLegacyIfNeeded(android.content.SharedPreferences legacy, String defaultName) {
         if (countRows(getReadableDatabase(), "habits", null, null) > 0) return;
         Set<String> oldDays = legacy.getStringSet("days", null);
         String oldName = legacy.getString("goal_name", null);
@@ -251,7 +255,7 @@ public class Db extends SQLiteOpenHelper {
             legacy.edit().clear().apply();
             return;
         }
-        addHabit(oldName != null && !oldName.trim().isEmpty() ? oldName.trim() : "每天坚持一件事");
+        addHabit(oldName != null && !oldName.trim().isEmpty() ? oldName.trim() : defaultName);
         long id = habits().get(0).id;
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();

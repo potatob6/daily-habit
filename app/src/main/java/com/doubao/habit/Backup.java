@@ -1,5 +1,7 @@
 package com.doubao.habit;
 
+import android.content.Context;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -17,16 +19,17 @@ public class Backup {
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    /** 把全部习惯与打卡记录导成纯文本。 */
-    public static String build(Db db) {
+    /** 把全部习惯与打卡记录导成纯文本（注释按当前语言写，格式与解析无关）。 */
+    public static String build(Db db, Context ctx) {
         StringBuilder sb = new StringBuilder();
         List<Db.Habit> habits = db.habits();
 
         sb.append(HEADER).append('\t').append(VERSION).append('\n');
-        sb.append("# 每日坚持 · 数据备份（纯文本，可用任意编辑器查看）\n");
-        sb.append("# 导出时间：").append(LocalDateTime.now().format(STAMP)).append('\n');
-        sb.append("# 格式：HABIT<tab>习惯id<tab>名称<tab>创建日 | CHECK<tab>习惯id<tab>日期(yyyy-MM-dd)\n");
-        sb.append("# 习惯 ").append(habits.size()).append(" 个\n");
+        sb.append(ctx.getString(R.string.backup_comment_title)).append('\n');
+        sb.append(ctx.getString(R.string.backup_comment_time,
+                LocalDateTime.now().format(STAMP))).append('\n');
+        sb.append(ctx.getString(R.string.backup_comment_format)).append('\n');
+        sb.append(ctx.getString(R.string.backup_comment_count, habits.size())).append('\n');
 
         for (Db.Habit h : habits) {
             sb.append("HABIT\t").append(h.id).append('\t')
@@ -53,10 +56,11 @@ public class Backup {
         public int habitsInFile;
         public int checksInFile;
         public int skipped;
-        public String error;
+        /** 失败原因（字符串资源 id）；0 = 成功。 */
+        public int errorRes;
 
         public boolean ok() {
-            return error == null;
+            return errorRes == 0;
         }
     }
 
@@ -65,7 +69,7 @@ public class Backup {
      *
      * @param replace true=先清空现有数据再导入；false=合并（同名习惯视为同一个）
      */
-    public static Result importText(Db db, String text, boolean replace) {
+    public static Result importText(Context ctx, Db db, String text, boolean replace) {
         Result r = new Result();
 
         Map<String, String> names = new LinkedHashMap<>();    // 旧 id -> 名称
@@ -97,11 +101,11 @@ public class Backup {
         }
 
         if (!headerSeen && names.isEmpty()) {
-            r.error = "这不是本 App 的备份文件（缺少文件头）";
+            r.errorRes = R.string.backup_err_header;
             return r;
         }
         if (names.isEmpty()) {
-            r.error = "文件里没有任何习惯，没东西可导入";
+            r.errorRes = R.string.backup_err_empty;
             return r;
         }
 
@@ -115,7 +119,7 @@ public class Backup {
         Map<String, Long> idMap = new LinkedHashMap<>();
         for (Map.Entry<String, String> e : names.entrySet()) {
             String oldId = e.getKey();
-            String name = e.getValue().isEmpty() ? "未命名习惯" : e.getValue();
+            String name = e.getValue().isEmpty() ? ctx.getString(R.string.backup_unnamed) : e.getValue();
             long newId;
             if (replace) {
                 newId = db.addHabitWithDate(name, LocalDate.parse(created.get(oldId), Db.FMT));

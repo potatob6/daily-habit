@@ -1,6 +1,7 @@
 package com.doubao.habit;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -24,6 +25,7 @@ public class HeatmapActivity extends Activity {
 
     private Db db;
     private int appliedTheme;
+    private String appliedLang;
     private long habitId;
     private Db.Habit habit;
 
@@ -45,10 +47,16 @@ public class HeatmapActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         appliedTheme = Ui.themeRes(this);
+        appliedLang = Ui.lang(this);
         setContentView(R.layout.activity_heatmap);
 
         db = Db.get(this);
@@ -94,6 +102,10 @@ public class HeatmapActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!appliedLang.equals(Ui.lang(this))) {
+            recreate();
+            return;
+        }
         if (Ui.themeRes(this) != appliedTheme) {
             recreate();
             return;
@@ -120,10 +132,10 @@ public class HeatmapActivity extends Activity {
 
     /** 把 {起始日, 结束日} 渲染成「N 天 · 起始于 YYYY年M月D日」。 */
     private String runText(LocalDate[] best) {
-        if (best == null) return "0 天 · 起始于 —";
+        if (best == null) return getString(R.string.heat_run_none);
         long len = ChronoUnit.DAYS.between(best[0], best[1]) + 1;
-        return len + " 天 · 起始于 "
-                + best[0].getYear() + "年" + best[0].getMonthValue() + "月" + best[0].getDayOfMonth() + "日";
+        return getString(R.string.heat_run, len,
+                best[0].format(Ui.fmt(this, R.string.pattern_ymd)));
     }
 
     /**
@@ -185,13 +197,13 @@ public class HeatmapActivity extends Activity {
         }
         int pct = Math.round(done * 100f / DAYS);
         long span = ChronoUnit.DAYS.between(start, today) + 1;
-        tvStat.setText("最近 " + span + " 天 · 完成 " + done + " 天 · " + pct + "%");
+        tvStat.setText(getString(R.string.heat_stat, span, done, pct));
 
         // 口径一：与网格同区间，只在这 500 天里找（纯滑动窗口，与年份无关，可跨年）
-        tvLongest.setText("最近 500 天最长持续 " + runText(longestRun(days, start, today)));
+        tvLongest.setText(getString(R.string.heat_longest_window, runText(longestRun(days, start, today))));
 
         // 口径二：有史以来全部记录里的最长连续（可能早于这 500 天）
-        tvLongestAll.setText("历史最长持续 " + runText(longestRun(days, EPOCH, today)));
+        tvLongestAll.setText(getString(R.string.heat_longest_all, runText(longestRun(days, EPOCH, today))));
 
         heatmap.setData(days, today, DAYS);
         // 最新的日期在最右边，进场直接对齐到右端

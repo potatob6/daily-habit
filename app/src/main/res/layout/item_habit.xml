@@ -23,7 +23,7 @@
             android:id="@+id/tvHabitName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="每天坚持一件事"
+            android:text="@string/item_name_placeholder"
             android:textColor="?attr/textMain"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="连续 0 天 · 累计 0 天"
+            android:text="@string/item_meta_placeholder"
             android:textColor="?attr/textSub"
             android:textSize="12sp"/>
     </LinearLayout>

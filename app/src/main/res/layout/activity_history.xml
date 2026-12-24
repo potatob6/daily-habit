@@ -27,7 +27,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:paddingEnd="16dp"
-                android:text="‹ 返回"
+                android:text="@string/back"
                 android:textColor="?attr/accentDeep"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="全部记录"
+                android:text="@string/hist_title"
                 android:textColor="?attr/textMain"
                 android:textSize="17sp"
                 android:textStyle="bold"/>
@@ -50,7 +50,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
-                android:text="今天"
+                android:text="@string/hist_today"
                 android:textColor="?attr/textSub"
                 android:textSize="14sp"
                 android:clickable="true"
@@ -72,7 +72,7 @@
                 android:id="@+id/tvHabitName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="每天坚持一件事"
+                android:text="@string/item_name_placeholder"
                 android:textColor="?attr/textMain"
                 android:textSize="17sp"
                 android:textStyle="bold"/>
@@ -82,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="累计 0 天"
+                android:text="@string/hist_summary_placeholder"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
         </LinearLayout>
@@ -99,7 +99,7 @@
                 android:layout_height="36dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="月历"
+                android:text="@string/hist_seg_month"
                 android:textSize="14sp"
                 android:background="@drawable/bg_seg_on"
                 android:textColor="?attr/onAccent"
@@ -114,7 +114,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:gravity="center"
-                android:text="全年"
+                android:text="@string/hist_seg_year"
                 android:textSize="14sp"
                 android:background="@drawable/bg_seg_off"
                 android:textColor="?attr/segText"
@@ -128,7 +128,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:gravity="center"
-                android:text="逐日列表"
+                android:text="@string/hist_seg_list"
                 android:textSize="14sp"
                 android:background="@drawable/bg_seg_off"
                 android:textColor="?attr/segText"
@@ -159,7 +159,7 @@
                     android:layout_width="44dp"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="‹"
+                    android:text="@string/chevron_left_big"
                     android:textColor="?attr/accentDeep"
                     android:textSize="22sp"
                     android:clickable="true"
@@ -171,7 +171,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:text="2026年12月"
+                    android:text="@string/hist_month_placeholder"
                     android:textColor="?attr/textMain"
                     android:textSize="16sp"
                     android:textStyle="bold"/>
@@ -181,7 +181,7 @@
                     android:layout_width="44dp"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="›"
+                    android:text="@string/chevron_right_big"
                     android:textColor="?attr/accentDeep"
                     android:textSize="22sp"
                     android:clickable="true"
@@ -194,7 +194,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:paddingBottom="6dp"
-                android:text="本月打卡 0 天"
+                android:text="@string/hist_month_stat_placeholder"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
 
@@ -203,13 +203,13 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <TextView style="@style/WeekLabel" android:text="一"/>
-                <TextView style="@style/WeekLabel" android:text="二"/>
-                <TextView style="@style/WeekLabel" android:text="三"/>
-                <TextView style="@style/WeekLabel" android:text="四"/>
-                <TextView style="@style/WeekLabel" android:text="五"/>
-                <TextView style="@style/WeekLabel" android:text="六"/>
-                <TextView style="@style/WeekLabel" android:text="日"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_mon"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_tue"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_wed"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_thu"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_fri"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_sat"/>
+                <TextView style="@style/WeekLabel" android:text="@string/week_sun"/>
             </LinearLayout>
 
             <GridLayout
@@ -275,7 +275,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:gravity="center"
-            android:text="点任意一天即可补卡或取消，没有时间限制"
+            android:text="@string/hist_tip_month"
             android:textColor="?attr/textSub"
             android:textSize="12sp"/>
 

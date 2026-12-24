@@ -2,6 +2,7 @@ package com.doubao.habit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
@@ -20,11 +21,18 @@ public class MainActivity extends Activity {
 
     private Db db;
     private int appliedTheme;
+    private String appliedLang;
     private LinearLayout listBox;
     private TextView tvEmpty, tvHeader;
     private ConfettiView confetti;
+
     private int px(float dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
     }
 
     @Override
@@ -32,9 +40,11 @@ public class MainActivity extends Activity {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         appliedTheme = Ui.themeRes(this);
+        appliedLang = Ui.lang(this);
         setContentView(R.layout.activity_main);
         db = Db.get(this);
-        db.importLegacyIfNeeded(getSharedPreferences("habit_data", MODE_PRIVATE));
+        db.importLegacyIfNeeded(getSharedPreferences("habit_data", MODE_PRIVATE),
+                getString(R.string.default_habit_name));
 
         confetti = findViewById(R.id.confetti);
         listBox = findViewById(R.id.listBox);
@@ -50,6 +60,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!appliedLang.equals(Ui.lang(this))) {
+            recreate();
+            return;
+        }
         if (Ui.themeRes(this) != appliedTheme) {
             recreate();
             return;
@@ -65,8 +79,9 @@ public class MainActivity extends Activity {
             if (db.isDone(h.id, LocalDate.now())) todayDone++;
             listBox.addView(buildCard(h));
         }
-        tvHeader.setText(habits.isEmpty() ? "还没有习惯"
-                : "共 " + habits.size() + " 个习惯 · 今天完成 " + todayDone + " 个");
+        tvHeader.setText(habits.isEmpty()
+                ? getString(R.string.main_header_empty)
+                : getString(R.string.main_header, habits.size(), todayDone));
         tvEmpty.setVisibility(habits.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
@@ -78,11 +93,11 @@ public class MainActivity extends Activity {
 
         boolean done = db.isDone(h.id, LocalDate.now());
         tvName.setText(h.name);
-        tvMeta.setText("连续 " + db.streak(h.id) + " 天 · 累计 " + db.total(h.id) + " 天");
+        tvMeta.setText(getString(R.string.item_meta, db.streak(h.id), db.total(h.id)));
 
         if (done) {
             btnCheck.setBackgroundResource(R.drawable.bg_day_done);
-            btnCheck.setText("✓");
+            btnCheck.setText(getString(R.string.check_mark));
             btnCheck.setTextColor(Ui.col(this, R.attr.onAccent));
         } else {
             btnCheck.setBackgroundResource(R.drawable.bg_check_todo);
@@ -100,7 +115,9 @@ public class MainActivity extends Activity {
                 v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                 celebrateAt(cx, cy);
                 int s = db.streak(h.id);
-                Toast.makeText(this, h.name + "：打卡成功" + (s > 1 ? "，连续 " + s + " 天 🔥" : ""),
+                Toast.makeText(this, s > 1
+                                ? getString(R.string.main_checkin_toast_streak, h.name, s)
+                                : getString(R.string.main_checkin_toast, h.name),
                         Toast.LENGTH_SHORT).show();
             }
         });
@@ -112,7 +129,11 @@ public class MainActivity extends Activity {
         });
 
         card.setOnLongClickListener(v -> {
-            String[] items = {"重命名", "查看全部记录", "删除这个习惯"};
+            String[] items = {
+                    getString(R.string.main_menu_rename),
+                    getString(R.string.main_menu_records),
+                    getString(R.string.main_menu_delete)
+            };
             new AlertDialog.Builder(this)
                     .setTitle(h.name)
                     .setItems(items, (d, which) -> {
@@ -144,7 +165,7 @@ public class MainActivity extends Activity {
 
     private void showAddDialog() {
         final EditText input = new EditText(this);
-        input.setHint("例如：背 20 个单词");
+        input.setHint(R.string.main_add_hint);
         int pad = px(20);
         FrameLayout box = new FrameLayout(this);
         box.setPadding(pad, px(8), pad, 0);
@@ -152,17 +173,17 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
 
         final AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("添加一个每日习惯")
+                .setTitle(R.string.main_add_title)
                 .setView(box)
-                .setPositiveButton("添加", null)
-                .setNegativeButton("取消", null)
+                .setPositiveButton(R.string.add, null)
+                .setNegativeButton(R.string.cancel, null)
                 .create();
         dialog.show();
         // 自己接管点击，避免空名字也能提交
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = input.getText().toString().trim();
             if (name.isEmpty()) {
-                Toast.makeText(this, "给它起个名字吧", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.main_add_empty_name, Toast.LENGTH_SHORT).show();
                 return;
             }
             db.addHabit(name);
@@ -183,27 +204,27 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this)
-                .setTitle("重命名")
+                .setTitle(R.string.main_rename_title)
                 .setView(box)
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(R.string.save, (d, w) -> {
                     String name = input.getText().toString().trim();
                     if (name.isEmpty()) return;
                     db.renameHabit(h.id, name);
                     refresh();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
     private void confirmDelete(final Db.Habit h) {
         new AlertDialog.Builder(this)
-                .setTitle("删除「" + h.name + "」？")
-                .setMessage("这个习惯的所有打卡记录也会一起删除，且无法恢复。")
-                .setPositiveButton("删除", (d, w) -> {
+                .setTitle(getString(R.string.main_delete_title, h.name))
+                .setMessage(R.string.main_delete_msg)
+                .setPositiveButton(R.string.delete, (d, w) -> {
                     db.deleteHabit(h.id);
                     refresh();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 }

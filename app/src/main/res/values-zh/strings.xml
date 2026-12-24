@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文（系统语言为中文或用户在设置里选「中文」时生效） -->
+<resources>
+    <string name="app_name">每日坚持</string>
+
+    <!-- 通用 -->
+    <string name="back">\u2039 返回</string>
+    <string name="add">添加</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="ok">好的</string>
+    <string name="got_it">知道了</string>
+    <string name="arrow_down">\u25be</string>
+
+    <!-- 日期格式 -->
+    <string name="pattern_md">M月d日</string>
+    <string name="pattern_md_week">M月d日 EEEE</string>
+    <string name="pattern_ymd">yyyy年M月d日</string>
+    <string name="pattern_my">yyyy年M月</string>
+    <string name="pattern_y">yyyy年</string>
+    <string name="pattern_month_abbr">M月</string>
+    <string name="pattern_week">EEE</string>
+    <string name="pattern_full_week">EEEE</string>
+
+    <!-- 首页 -->
+    <string name="main_title">我的坚持</string>
+    <string name="main_settings">\u2699 设置</string>
+    <string name="main_header_empty">还没有习惯</string>
+    <string name="main_header">共 %1$d 个习惯 · 今天完成 %2$d 个</string>
+    <string name="main_empty">还没有任何习惯\n点下面按钮添加第一个，比如「每天读书 20 分钟」</string>
+    <string name="main_add">＋  添加新习惯</string>
+    <string name="main_add_title">添加一个每日习惯</string>
+    <string name="main_add_hint">例如：背 20 个单词</string>
+    <string name="main_add_empty_name">给它起个名字吧</string>
+    <string name="main_rename_title">重命名</string>
+    <string name="main_delete_title">删除「%1$s」？</string>
+    <string name="main_delete_msg">这个习惯的所有打卡记录也会一起删除，且无法恢复。</string>
+    <string name="main_menu_rename">重命名</string>
+    <string name="main_menu_records">查看全部记录</string>
+    <string name="main_menu_delete">删除这个习惯</string>
+    <string name="main_checkin_toast">%1$s：打卡成功</string>
+    <string name="main_checkin_toast_streak">%1$s：打卡成功，连续 %2$d 天 \ud83d\udd25</string>
+
+    <string name="item_name_placeholder">每天坚持一件事</string>
+    <string name="item_meta">连续 %1$d 天 · 累计 %2$d 天</string>
+    <string name="default_habit_name">每天坚持一件事</string>
+
+    <!-- 习惯详情 -->
+    <string name="detail_back">\u2039 全部习惯</string>
+    <string name="detail_btn_title">今日已完成</string>
+    <string name="detail_btn_sub_done">\u2713  再点一下可以取消</string>
+    <string name="detail_btn_sub_todo">做完之后点这里</string>
+    <string name="detail_status_done">今天已经坚持下来了，很好。</string>
+    <string name="detail_status_todo">还没有打卡，别忘了今天这一件小事。</string>
+    <string name="detail_streak_label">连续天数</string>
+    <string name="detail_total_label">累计天数</string>
+    <string name="detail_swipe_hint">上滑查看全部记录</string>
+    <string name="detail_rename_title">这件要坚持的事是？</string>
+    <string name="detail_toast_streak">打卡成功，已连续 %1$d 天 \ud83d\udd25</string>
+    <string name="detail_toast_first">打卡成功，明天继续</string>
+    <string name="detail_toast_undo">已取消今天的记录</string>
+    <string name="detail_missing">这个习惯已经不存在了</string>
+
+    <!-- 全部记录 -->
+    <string name="hist_title">全部记录</string>
+    <string name="hist_today">今天</string>
+    <string name="hist_seg_month">月历</string>
+    <string name="hist_seg_year">全年</string>
+    <string name="hist_seg_list">逐日列表</string>
+    <string name="hist_summary">累计 %1$d 天 · 连续 %2$d 天 · %3$s</string>
+    <string name="hist_summary_none">还没有记录</string>
+    <string name="hist_summary_first">最早记录 %1$s</string>
+    <string name="hist_month_title">%1$s  \u25be</string>
+    <string name="hist_month_stat">本月打卡 %1$d 天</string>
+    <string name="hist_tip_month">点年月可跳到任意年份；长按 \u2039 \u203a 整年翻页；点任意一天即可补卡或取消</string>
+    <string name="hist_tip_year">整年一览：点任意月份可进入该月月历补卡，绿色越满坚持得越好</string>
+    <string name="hist_tip_list">从今天往前逐日列出，点任意一行即可补卡或取消</string>
+    <string name="hist_year_sum">全年完成 %1$d 天 · 共 %2$d 天 · %3$d%%</string>
+    <string name="hist_year_longest">最长连续 %1$d 天 · 起始于 %2$s</string>
+    <string name="hist_year_longest_none">最长连续 0 天 · 起始于 —</string>
+    <string name="hist_legend_done">已完成</string>
+    <string name="hist_legend_todo">未完成</string>
+    <string name="hist_future_day">还没到这一天</string>
+    <string name="hist_future_month">还没到这个月</string>
+    <string name="hist_newest_month">已经是最新的月份了</string>
+    <string name="hist_day_checked">%1$s 已打卡 ✓</string>
+    <string name="hist_day_undone">%1$s 的记录已取消</string>
+    <string name="hist_picker_title">跳到哪一年哪个月</string>
+    <string name="hist_picker_close">关闭</string>
+    <string name="hist_list_note">共 %1$d 天（%2$s — 今天）</string>
+    <string name="hist_list_end">已经到底了</string>
+    <string name="hist_list_end_more">更早的记录请切回「月历」查看，同样可以补卡</string>
+    <string name="hist_pill_done">已完成 ✓</string>
+    <string name="hist_pill_todo">未打卡</string>
+    <string name="hist_row_today">  今天</string>
+    <string name="hist_no_habits">还没有任何习惯</string>
+
+    <string name="week_mon">一</string>
+    <string name="week_tue">二</string>
+    <string name="week_wed">三</string>
+    <string name="week_thu">四</string>
+    <string name="week_fri">五</string>
+    <string name="week_sat">六</string>
+    <string name="week_sun">日</string>
+
+    <!-- 打卡热力图 -->
+    <string name="heat_title">打卡热力图</string>
+    <string name="heat_stat">最近 %1$d 天 · 完成 %2$d 天 · %3$d%%</string>
+    <string name="heat_longest_window">最近 500 天最长持续：%1$s</string>
+    <string name="heat_longest_all">历史最长持续：%1$s</string>
+    <string name="heat_run">%1$d 天 · 起始于 %2$s</string>
+    <string name="heat_run_none">0 天 · 起始于 —</string>
+    <string name="heat_legend_on">已打卡</string>
+    <string name="heat_legend_off">未打卡</string>
+    <string name="heat_tip">一列一周 · 一行一天，左右滑动看更早的日子；下滑返回全部记录</string>
+
+    <!-- 设置 -->
+    <string name="set_title">设置</string>
+    <string name="set_appearance">外观模式</string>
+    <string name="set_mode_system">跟随系统</string>
+    <string name="set_mode_system_desc">系统切到深色时自动变深</string>
+    <string name="set_mode_light">常驻浅色</string>
+    <string name="set_mode_light_desc">始终使用浅色界面</string>
+    <string name="set_mode_dark">常驻深色</string>
+    <string name="set_mode_dark_desc">始终使用墨绿深色界面</string>
+    <string name="set_language">语言 / Language</string>
+    <string name="set_lang_system">跟随系统</string>
+    <string name="set_lang_system_desc">随系统语言自动切换</string>
+    <string name="set_lang_zh">中文（简体）</string>
+    <string name="set_lang_zh_desc">始终使用简体中文</string>
+    <string name="set_lang_en">English</string>
+    <string name="set_lang_en_desc">始终使用英文</string>
+    <string name="set_accent_title">界面强调色（只影响浅色模式）</string>
+    <string name="set_accent_hint">深色模式下使用固定的薄荷绿，不受这里影响</string>
+    <string name="set_bg_title">主题背景（只影响浅色模式）</string>
+    <string name="set_bg_hint">换背景会连底色、卡片描边、空格子一起换，和强调色成套</string>
+    <string name="set_backup">数据备份</string>
+    <string name="set_export">导出全部数据</string>
+    <string name="set_export_desc">生成 .txt 备份文件，自选保存位置</string>
+    <string name="set_import">从备份文件导入</string>
+    <string name="set_import_desc">选择一个之前导出的 .txt，可合并或覆盖</string>
+    <string name="set_footer">每日坚持 v%1$s\n数据全部保存在本机 SQLite，不联网、不上传</string>
+    <string name="set_accent_saved">已保存，「%1$s」在浅色模式下生效</string>
+    <string name="set_bg_saved">已保存，背景在浅色模式下生效</string>
+    <string name="set_export_empty">现在还没有任何数据，导出的是空备份</string>
+    <string name="set_no_picker">没有可用的文件选择器：%1$s</string>
+    <string name="set_read_failed">读取文件失败</string>
+    <string name="set_export_ok">导出成功，已保存到你选择的位置</string>
+    <string name="set_export_fail">导出失败：%1$s</string>
+    <string name="set_import_title">怎么导入？</string>
+    <string name="set_import_msg">合并：保留现有数据，同名习惯的记录合到一起\n覆盖：先清空现在所有习惯和记录，再写入备份内容</string>
+    <string name="set_import_merge">合并</string>
+    <string name="set_import_replace">覆盖</string>
+    <string name="set_confirm_replace_title">确定覆盖？</string>
+    <string name="set_confirm_replace_msg">现有全部习惯和打卡记录都会被删除，无法恢复。</string>
+    <string name="set_confirm_replace_ok">确认覆盖</string>
+    <string name="set_import_failed">导入失败</string>
+    <string name="set_import_done">导入完成</string>
+    <string name="set_import_added_habits">\n· 新增习惯 %1$d 个</string>
+    <string name="set_import_added_checks">\n· 新增打卡记录 %1$d 条</string>
+    <string name="set_import_skipped">\n· 跳过无法识别的行 %1$d 行</string>
+    <string name="set_import_file_total">\n\n备份里共 %1$d 个习惯、%2$d 条记录。</string>
+    <string name="set_import_replaced">已覆盖导入：</string>
+    <string name="set_import_merged">已合并导入：</string>
+
+    <!-- 备份文件 -->
+    <string name="backup_err_header">这不是本 App 的备份文件（缺少文件头）</string>
+    <string name="backup_err_empty">文件里没有任何习惯，没东西可导入</string>
+    <string name="backup_unnamed">未命名习惯</string>
+    <string name="backup_comment_title"># 每日坚持 · 数据备份（纯文本，可用任意编辑器查看）</string>
+    <string name="backup_comment_time"># 导出时间：%1$s</string>
+    <string name="backup_comment_format"># 格式：HABIT 制表符 习惯id 制表符 名称 制表符 创建日 | CHECK 制表符 习惯id 制表符 日期(yyyy-MM-dd)</string>
+    <string name="backup_comment_count"># 习惯 %1$d 个</string>
+    <string name="backup_file_prefix">每日坚持-备份-</string>
+
+    <!-- 主题色与背景名称 -->
+    <string name="accent_0">森林绿</string>
+    <string name="accent_1">晴空蓝</string>
+    <string name="accent_2">葡萄紫</string>
+    <string name="accent_3">落日橙</string>
+    <string name="accent_4">樱花粉</string>
+    <string name="accent_5">湖水青</string>
+
+    <string name="bg_0">薄荷白</string>
+    <string name="bg_1">樱粉</string>
+    <string name="bg_2">天青</string>
+    <string name="bg_3">暖沙</string>
+    <string name="bg_4">淡紫</string>
+    <string name="bg_5">雾灰</string>
+
+    <!-- 布局预览占位（运行时会被真实数据覆盖） -->
+    <string name="item_meta_placeholder">连续 0 天 · 累计 0 天</string>
+    <string name="hist_summary_placeholder">累计 0 天</string>
+    <string name="hist_month_placeholder">2026年12月</string>
+    <string name="hist_month_stat_placeholder">本月打卡 0 天</string>
+    <string name="detail_date_placeholder">12月19日 星期六</string>
+    <string name="heat_stat_placeholder">最近 500 天 · 完成 0 天 · 0%</string>
+    <string name="heat_longest_placeholder">最近 500 天最长持续：0 天</string>
+    <string name="heat_longest_all_placeholder">历史最长持续：0 天</string>
+    <string name="chevron_left" translatable="false">\u2039</string>
+    <string name="chevron_right" translatable="false">\u203a</string>
+    <string name="chevron_left_big" translatable="false">\u2039</string>
+    <string name="chevron_right_big" translatable="false">\u203a</string>
+</resources>

@@ -35,7 +35,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:paddingEnd="16dp"
-                android:text="‹ 全部习惯"
+                android:text="@string/detail_back"
                 android:textColor="?attr/accentDeep"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="每天坚持一件事"
+            android:text="@string/item_name_placeholder"
             android:textColor="?attr/textMain"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="12月19日 星期六"
+            android:text="@string/detail_date_placeholder"
             android:textColor="?attr/textSub"
             android:textSize="13sp"/>
 
@@ -99,7 +99,7 @@
                     android:id="@+id/tvBtnTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="今日已完成"
+                    android:text="@string/detail_btn_title"
                     android:textColor="?attr/onAccent"
                     android:textSize="24sp"
                     android:textStyle="bold"/>
@@ -109,7 +109,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="做完之后点这里"
+                    android:text="@string/detail_btn_sub_todo"
                     android:textColor="?attr/onAccent"
                     android:textSize="13sp"/>
             </LinearLayout>
@@ -122,7 +122,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
             android:gravity="center"
-            android:text="还没有打卡"
+            android:text="@string/detail_status_todo"
             android:textColor="?attr/textSub"
             android:textSize="13sp"/>
 
@@ -155,7 +155,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="连续天数"
+                    android:text="@string/detail_streak_label"
                     android:textColor="?attr/textSub"
                     android:textSize="12sp"/>
             </LinearLayout>
@@ -183,7 +183,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="累计天数"
+                    android:text="@string/detail_total_label"
                     android:textColor="?attr/textSub"
                     android:textSize="12sp"/>
             </LinearLayout>
@@ -211,7 +211,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="7dp"
-                android:text="上滑查看全部记录"
+                android:text="@string/detail_swipe_hint"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
         </LinearLayout>

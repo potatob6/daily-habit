@@ -25,7 +25,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:paddingEnd="16dp"
-                android:text="‹ 返回"
+                android:text="@string/back"
                 android:textColor="?attr/accentDeep"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="设置"
+                android:text="@string/set_title"
                 android:textColor="?attr/textMain"
                 android:textSize="17sp"
                 android:textStyle="bold"/>
@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:paddingStart="4dp"
                     android:paddingBottom="8dp"
-                    android:text="外观模式"
+                    android:text="@string/set_appearance"
                     android:textColor="?attr/textFaint"
                     android:textSize="12sp"
                     android:textStyle="bold"/>
@@ -101,7 +101,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="跟随系统"
+                                android:text="@string/set_mode_system"
                                 android:textColor="?attr/textMain"
                                 android:textSize="15sp"/>
 
@@ -109,7 +109,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="系统切到深色时自动变深"
+                                android:text="@string/set_mode_system_desc"
                                 android:textColor="?attr/textSub"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -118,7 +118,7 @@
                             android:id="@+id/checkSystem"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="✓"
+                            android:text="@string/check_mark"
                             android:textColor="?attr/accentDeep"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -153,7 +153,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="常驻浅色"
+                                android:text="@string/set_mode_light"
                                 android:textColor="?attr/textMain"
                                 android:textSize="15sp"/>
 
@@ -161,7 +161,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="始终使用浅色界面"
+                                android:text="@string/set_mode_light_desc"
                                 android:textColor="?attr/textSub"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -170,7 +170,7 @@
                             android:id="@+id/checkLight"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="✓"
+                            android:text="@string/check_mark"
                             android:textColor="?attr/accentDeep"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -205,7 +205,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="常驻深色"
+                                android:text="@string/set_mode_dark"
                                 android:textColor="?attr/textMain"
                                 android:textSize="15sp"/>
 
@@ -213,7 +213,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="始终使用墨绿深色界面"
+                                android:text="@string/set_mode_dark_desc"
                                 android:textColor="?attr/textSub"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -222,7 +222,7 @@
                             android:id="@+id/checkDark"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="✓"
+                            android:text="@string/check_mark"
                             android:textColor="?attr/accentDeep"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -236,7 +236,173 @@
                     android:layout_marginTop="20dp"
                     android:paddingStart="4dp"
                     android:paddingBottom="8dp"
-                    android:text="界面强调色（只影响浅色模式）"
+                    android:text="@string/set_language"
+                    android:textColor="?attr/textFaint"
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:id="@+id/rowLangSystem"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/set_lang_system"
+                                android:textColor="?attr/textMain"
+                                android:textSize="15sp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_lang_system_desc"
+                                android:textColor="?attr/textSub"
+                                android:textSize="12sp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/checkLangSystem"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/check_mark"
+                            android:textColor="?attr/accentDeep"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"/>
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:background="?attr/cardStroke"/>
+                    <LinearLayout
+                        android:id="@+id/rowLangZh"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/set_lang_zh"
+                                android:textColor="?attr/textMain"
+                                android:textSize="15sp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_lang_zh_desc"
+                                android:textColor="?attr/textSub"
+                                android:textSize="12sp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/checkLangZh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/check_mark"
+                            android:textColor="?attr/accentDeep"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"/>
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:background="?attr/cardStroke"/>
+                    <LinearLayout
+                        android:id="@+id/rowLangEn"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/set_lang_en"
+                                android:textColor="?attr/textMain"
+                                android:textSize="15sp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_lang_en_desc"
+                                android:textColor="?attr/textSub"
+                                android:textSize="12sp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/checkLangEn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/check_mark"
+                            android:textColor="?attr/accentDeep"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:paddingStart="4dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/set_accent_title"
                     android:textColor="?attr/textFaint"
                     android:textSize="12sp"
                     android:textStyle="bold"/>
@@ -264,7 +430,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:gravity="center"
-                        android:text="森林绿"
+                        android:text="@string/accent_0"
                         android:textColor="?attr/textSub"
                         android:textSize="12sp"/>
 
@@ -274,7 +440,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="深色模式下使用固定的薄荷绿，不受这里影响"
+                        android:text="@string/set_accent_hint"
                         android:textColor="?attr/textFaint"
                         android:textSize="11sp"/>
                 </LinearLayout>
@@ -285,7 +451,7 @@
                     android:layout_marginTop="20dp"
                     android:paddingStart="4dp"
                     android:paddingBottom="8dp"
-                    android:text="主题背景（只影响浅色模式）"
+                    android:text="@string/set_bg_title"
                     android:textColor="?attr/textFaint"
                     android:textSize="12sp"
                     android:textStyle="bold"/>
@@ -313,7 +479,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:gravity="center"
-                        android:text="薄荷白"
+                        android:text="@string/bg_0"
                         android:textColor="?attr/textSub"
                         android:textSize="12sp"/>
 
@@ -322,7 +488,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="换背景会连底色、卡片描边、空格子一起换，和强调色成套"
+                        android:text="@string/set_bg_hint"
                         android:textColor="?attr/textFaint"
                         android:textSize="11sp"/>
                 </LinearLayout>
@@ -333,7 +499,7 @@
                     android:layout_marginTop="20dp"
                     android:paddingStart="4dp"
                     android:paddingBottom="8dp"
-                    android:text="数据备份"
+                    android:text="@string/set_backup"
                     android:textColor="?attr/textFaint"
                     android:textSize="12sp"
                     android:textStyle="bold"/>
@@ -368,7 +534,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="导出全部数据"
+                                android:text="@string/set_export"
                                 android:textColor="?attr/textMain"
                                 android:textSize="15sp"/>
 
@@ -376,7 +542,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="生成 .txt 备份文件，自选保存位置"
+                                android:text="@string/set_export_desc"
                                 android:textColor="?attr/textSub"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -384,7 +550,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="›"
+                            android:text="@string/chevron_right"
                             android:textColor="?attr/textFaint"
                             android:textSize="20sp"/>
                     </LinearLayout>
@@ -417,7 +583,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="从备份文件导入"
+                                android:text="@string/set_import"
                                 android:textColor="?attr/textMain"
                                 android:textSize="15sp"/>
 
@@ -425,7 +591,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="选择一个之前导出的 .txt，可合并或覆盖"
+                                android:text="@string/set_import_desc"
                                 android:textColor="?attr/textSub"
                                 android:textSize="12sp"/>
                         </LinearLayout>
@@ -433,19 +599,19 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="›"
+                            android:text="@string/chevron_right"
                             android:textColor="?attr/textFaint"
                             android:textSize="20sp"/>
                     </LinearLayout>
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvFooter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
                     android:gravity="center"
                     android:lineSpacingExtra="4dp"
-                    android:text="每日坚持 v2.2\n数据全部保存在本机 SQLite，不联网、不上传"
                     android:textColor="?attr/textFaint"
                     android:textSize="11sp"/>
             </LinearLayout>

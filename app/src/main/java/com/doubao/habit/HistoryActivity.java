@@ -2,6 +2,7 @@ package com.doubao.habit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,15 +19,11 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /** 全部记录：月历 / 全年格子图 / 逐日列表，任意一天都能补卡。 */
 public class HistoryActivity extends Activity {
 
     public static final String EXTRA_ID = "habit_id";
-
-    private static final DateTimeFormatter MD = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA);
-    private static final DateTimeFormatter WEEK = DateTimeFormatter.ofPattern("EEE", Locale.CHINA);
 
     private static final int MODE_MONTH = 0;
     private static final int MODE_YEAR = 1;
@@ -37,11 +34,14 @@ public class HistoryActivity extends Activity {
 
     private Db db;
     private int appliedTheme;
+    private String appliedLang;
     private long habitId;
     private Db.Habit habit;
 
     private YearMonth ym;
     private int viewMode = MODE_MONTH;
+
+    private DateTimeFormatter md, week, my, yearFmt, ymd, monthAbbr;
 
     private LinearLayout calBox, yearBox, listBox;
     private ScrollView yearScroll, listScroll;
@@ -69,11 +69,25 @@ public class HistoryActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         appliedTheme = Ui.themeRes(this);
+        appliedLang = Ui.lang(this);
         setContentView(R.layout.activity_history);
+
+        md = Ui.fmt(this, R.string.pattern_md);
+        week = Ui.fmt(this, R.string.pattern_week);
+        my = Ui.fmt(this, R.string.pattern_my);
+        yearFmt = Ui.fmt(this, R.string.pattern_y);
+        ymd = Ui.fmt(this, R.string.pattern_ymd);
+        monthAbbr = Ui.fmt(this, R.string.pattern_month_abbr);
+
         db = Db.get(this);
         habitId = getIntent().getLongExtra(EXTRA_ID, -1);
         habit = db.habit(habitId);
@@ -82,7 +96,7 @@ public class HistoryActivity extends Activity {
             habit = all.isEmpty() ? null : all.get(0);
         }
         if (habit == null) {
-            Toast.makeText(this, "还没有任何习惯", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.hist_no_habits, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -190,6 +204,10 @@ public class HistoryActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!appliedLang.equals(Ui.lang(this))) {
+            recreate();
+            return;
+        }
         if (Ui.themeRes(this) != appliedTheme) {
             recreate();
             return;
@@ -257,9 +275,10 @@ public class HistoryActivity extends Activity {
 
     private void updateSummary() {
         LocalDate first = db.firstDay(habitId);
-        String firstText = first == null ? "还没有记录"
-                : "最早记录 " + first.format(DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.CHINA));
-        tvSummary.setText("累计 " + db.total(habitId) + " 天 · 连续 " + db.streak(habitId) + " 天 · " + firstText);
+        String firstText = first == null
+                ? getString(R.string.hist_summary_none)
+                : getString(R.string.hist_summary_first, first.format(ymd));
+        tvSummary.setText(getString(R.string.hist_summary, db.total(habitId), db.streak(habitId), firstText));
     }
 
     // ---------------- 月历 ----------------
@@ -268,11 +287,12 @@ public class HistoryActivity extends Activity {
         LocalDate today = LocalDate.now();
         YearMonth now = YearMonth.now();
 
-        tvMonth.setText(ym.getYear() + "年" + ym.getMonthValue() + "月  ▾");
-        tvMonthStat.setText("本月打卡 " + db.countBetween(habitId, ym.atDay(1), ym.atEndOfMonth()) + " 天");
+        tvMonth.setText(getString(R.string.hist_month_title, ym.format(my)));
+        tvMonthStat.setText(getString(R.string.hist_month_stat,
+                db.countBetween(habitId, ym.atDay(1), ym.atEndOfMonth())));
         boolean canNext = ym.isBefore(now);
         btnNextMonth.setAlpha(canNext ? 1f : 0.3f);
-        tvPageTip.setText("点年月可跳到任意年份；长按 ‹ › 整年翻页；点任意一天即可补卡或取消");
+        tvPageTip.setText(R.string.hist_tip_month);
 
         grid.removeAllViews();
 
@@ -333,13 +353,15 @@ public class HistoryActivity extends Activity {
 
         if (future) {
             tv.setAlpha(0.7f);
-            tv.setOnClickListener(v -> Toast.makeText(this, "还没到这一天", Toast.LENGTH_SHORT).show());
+            tv.setOnClickListener(v -> Toast.makeText(this, R.string.hist_future_day, Toast.LENGTH_SHORT).show());
             return tv;
         }
 
         tv.setOnClickListener(v -> {
             boolean nowDone = db.toggle(habitId, day);
-            Toast.makeText(this, day.format(MD) + (nowDone ? " 已打卡 ✓" : " 的记录已取消"),
+            Toast.makeText(this, nowDone
+                            ? getString(R.string.hist_day_checked, day.format(md))
+                            : getString(R.string.hist_day_undone, day.format(md)),
                     Toast.LENGTH_SHORT).show();
             build();
         });
@@ -373,7 +395,7 @@ public class HistoryActivity extends Activity {
         prevY.setLayoutParams(new LinearLayout.LayoutParams(px(44), px(40)));
 
         TextView title = new TextView(this);
-        title.setText(year + "年  ▾");
+        title.setText(getString(R.string.hist_month_title, ys.format(yearFmt)));
         title.setTextSize(16);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(c(R.attr.textMain));
@@ -395,7 +417,7 @@ public class HistoryActivity extends Activity {
         yearBox.addView(head);
 
         TextView sum = new TextView(this);
-        sum.setText("全年完成 " + done + " 天 · 共 " + yearDays + " 天 · " + pct + "%");
+        sum.setText(getString(R.string.hist_year_sum, done, yearDays, pct));
         sum.setTextSize(12);
         sum.setTextColor(c(R.attr.textSub));
         sum.setGravity(Gravity.CENTER);
@@ -407,9 +429,10 @@ public class HistoryActivity extends Activity {
         LocalDate[] best = longestRun(ys, runEnd);
         TextView sum2 = new TextView(this);
         sum2.setText(best == null
-                ? "最长连续 0 天 · 起始于 —"
-                : "最长连续 " + (java.time.temporal.ChronoUnit.DAYS.between(best[0], best[1]) + 1)
-                + " 天 · 起始于 " + best[0].getMonthValue() + "月" + best[0].getDayOfMonth() + "日");
+                ? getString(R.string.hist_year_longest_none)
+                : getString(R.string.hist_year_longest,
+                java.time.temporal.ChronoUnit.DAYS.between(best[0], best[1]) + 1,
+                best[0].format(md)));
         sum2.setTextSize(12);
         sum2.setTextColor(c(R.attr.textSub));
         sum2.setGravity(Gravity.CENTER);
@@ -448,7 +471,7 @@ public class HistoryActivity extends Activity {
         });
         title.setOnClickListener(v -> showYearMonthPicker());
 
-        tvPageTip.setText("整年一览：点任意月份可进入该月月历补卡，绿色越满坚持得越好");
+        tvPageTip.setText(R.string.hist_tip_year);
     }
 
     /**
@@ -474,7 +497,7 @@ public class HistoryActivity extends Activity {
         return bestStart == null ? null : new LocalDate[]{bestStart, bestEnd};
     }
 
-    private View monthBlock(final int year, final int m, final LocalDate today) {
+    private View monthBlock(final int year, final int m, LocalDate today) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
@@ -484,7 +507,7 @@ public class HistoryActivity extends Activity {
         box.setLayoutParams(lp);
 
         TextView label = new TextView(this);
-        label.setText(m + "月");
+        label.setText(LocalDate.of(year, m, 1).format(monthAbbr));
         label.setTextSize(10);
         label.setTextColor(c(R.attr.textFaint));
         label.setPadding(px(2), 0, 0, px(3));
@@ -566,7 +589,7 @@ public class HistoryActivity extends Activity {
         dot.setBackground(bg);
 
         TextView label = new TextView(this);
-        label.setText(done ? "已完成" : "未完成");
+        label.setText(done ? R.string.hist_legend_done : R.string.hist_legend_todo);
         label.setTextSize(10);
         label.setTextColor(c(R.attr.textFaint));
 
@@ -582,12 +605,12 @@ public class HistoryActivity extends Activity {
         YearMonth now = YearMonth.now();
         if (target.isAfter(now)) target = now;
         if (target.equals(ym)) {
-            Toast.makeText(this, "已经是最新的月份了", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.hist_newest_month, Toast.LENGTH_SHORT).show();
             return;
         }
         ym = target;
         build();
-        Toast.makeText(this, ym.getYear() + "年" + ym.getMonthValue() + "月", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, ym.format(my), Toast.LENGTH_SHORT).show();
     }
 
     /** 年月选择器：年份可无限向前翻，「有记录的月份」标绿，点一下就跳过去。 */
@@ -642,15 +665,15 @@ public class HistoryActivity extends Activity {
         root.addView(gridM);
 
         final AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("跳到哪一年哪个月")
+                .setTitle(R.string.hist_picker_title)
                 .setView(root)
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(R.string.hist_picker_close, null)
                 .create();
 
         Runnable render = new Runnable() {
             @Override
             public void run() {
-                tvYear.setText(year[0] + "年");
+                tvYear.setText(LocalDate.of(year[0], 1, 1).format(yearFmt));
                 boolean canNext = year[0] < now.getYear();
                 tvNextY.setAlpha(canNext ? 1f : 0.25f);
                 gridM.removeAllViews();
@@ -686,7 +709,7 @@ public class HistoryActivity extends Activity {
         tv.setLayoutParams(lp);
         tv.setGravity(Gravity.CENTER);
         tv.setTextSize(14);
-        tv.setText(m + "月");
+        tv.setText(LocalDate.of(y, m, 1).format(monthAbbr));
 
         boolean future = target.isAfter(YearMonth.now());
         boolean selected = target.equals(ym);
@@ -710,7 +733,7 @@ public class HistoryActivity extends Activity {
 
         tv.setOnClickListener(v -> {
             if (future) {
-                Toast.makeText(this, "还没到这个月", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.hist_future_month, Toast.LENGTH_SHORT).show();
                 return;
             }
             ym = target;
@@ -738,12 +761,12 @@ public class HistoryActivity extends Activity {
         listStart = start;
         listTotal = (int) (java.time.temporal.ChronoUnit.DAYS.between(start, listToday) + 1);
 
-        tvPageTip.setText("从今天往前逐日列出，点任意一行即可补卡或取消");
+        tvPageTip.setText(R.string.hist_tip_list);
 
         if (listRowsWanted <= 0) listRowsWanted = LIST_PAGE;
         if (listRowsWanted > listTotal) listRowsWanted = listTotal;
 
-        addListNote("共 " + listTotal + " 天（" + start.format(MD) + " — 今天）");
+        addListNote(getString(R.string.hist_list_note, listTotal, start.format(md)));
 
         listLastYm = null;
         listCursor = listToday;
@@ -758,7 +781,7 @@ public class HistoryActivity extends Activity {
             LocalDate d = listCursor;
             YearMonth cur = YearMonth.from(d);
             if (!cur.equals(listLastYm)) {
-                addMonthHeader(cur.getYear() + "年" + cur.getMonthValue() + "月");
+                addMonthHeader(cur.format(my));
                 listLastYm = cur;
             }
             listBox.addView(dayRow(d, listToday));
@@ -778,13 +801,13 @@ public class HistoryActivity extends Activity {
     }
 
     private void addListEnd() {
-        addListNote(listTruncated
-                ? "更早的记录请切回「月历」查看，同样可以补卡"
-                : "已经到底了");
+        addListNote(getString(listTruncated
+                ? R.string.hist_list_end_more
+                : R.string.hist_list_end));
     }
 
     private void applyPill(TextView tv, boolean done) {
-        tv.setText(done ? "已完成 ✓" : "未打卡");
+        tv.setText(done ? R.string.hist_pill_done : R.string.hist_pill_todo);
         if (done) {
             tv.setTextColor(c(R.attr.onAccent));
             tv.setBackgroundResource(R.drawable.bg_pill_done);
@@ -822,8 +845,8 @@ public class HistoryActivity extends Activity {
         row.setPadding(px(4), 0, px(4), 0);
 
         TextView tvDate = new TextView(this);
-        tvDate.setText(day.format(MD) + "  " + day.format(WEEK)
-                + (day.equals(today) ? "  今天" : ""));
+        tvDate.setText(day.format(md) + "  " + day.format(week)
+                + (day.equals(today) ? getString(R.string.hist_row_today) : ""));
         tvDate.setTextSize(14);
         tvDate.setTextColor(c(R.attr.textMain));
         tvDate.setLayoutParams(new LinearLayout.LayoutParams(0,
@@ -841,7 +864,9 @@ public class HistoryActivity extends Activity {
             boolean nowDone = db.toggle(habitId, day);
             applyPill(tvState, nowDone);
             updateSummary();
-            Toast.makeText(this, day.format(MD) + (nowDone ? " 已打卡 ✓" : " 的记录已取消"),
+            Toast.makeText(this, nowDone
+                            ? getString(R.string.hist_day_checked, day.format(md))
+                            : getString(R.string.hist_day_undone, day.format(md)),
                     Toast.LENGTH_SHORT).show();
         });
         return row;

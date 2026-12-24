@@ -1,4 +1,207 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 默认资源 = English（系统语言非中文时回落到这里）；中文见 values-zh/strings.xml -->
 <resources>
-    <string name="app_name">每日坚持</string>
+    <string name="app_name">Daily Habit</string>
+    <string name="app_version" translatable="false">3.9</string>
+
+    <!-- 通用 -->
+    <string name="back">\u2039 Back</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+    <string name="got_it">Got it</string>
+    <string name="check_mark" translatable="false">\u2713</string>
+    <string name="arrow_down">\u25be</string>
+
+    <!-- 日期格式（DateTimeFormatter 的 pattern） -->
+    <string name="pattern_md">MMM d</string>
+    <string name="pattern_md_week">MMM d, EEEE</string>
+    <string name="pattern_ymd">MMM d, yyyy</string>
+    <string name="pattern_my">MMMM yyyy</string>
+    <string name="pattern_y">yyyy</string>
+    <string name="pattern_month_abbr">MMM</string>
+    <string name="pattern_week">EEE</string>
+    <string name="pattern_full_week">EEEE</string>
+
+    <!-- 首页 -->
+    <string name="main_title">My habits</string>
+    <string name="main_settings">\u2699 Settings</string>
+    <string name="main_header_empty">No habits yet</string>
+    <string name="main_header">%1$d habits \u00b7 %2$d done today</string>
+    <string name="main_empty">No habits yet\nTap the button below to add your first one, like \u201cread 20 minutes a day\u201d</string>
+    <string name="main_add">\uff0b  Add a habit</string>
+    <string name="main_add_title">Add a daily habit</string>
+    <string name="main_add_hint">For example: memorize 20 words</string>
+    <string name="main_add_empty_name">Give it a name first</string>
+    <string name="main_rename_title">Rename</string>
+    <string name="main_delete_title">Delete \u201c%1$s\u201d?</string>
+    <string name="main_delete_msg">Every check-in of this habit will be deleted as well, and this cannot be undone.</string>
+    <string name="main_menu_rename">Rename</string>
+    <string name="main_menu_records">View all records</string>
+    <string name="main_menu_delete">Delete this habit</string>
+    <string name="main_checkin_toast">%1$s: checked in</string>
+    <string name="main_checkin_toast_streak">%1$s: checked in, %2$d-day streak \ud83d\udd25</string>
+
+    <string name="item_name_placeholder">One thing a day</string>
+    <string name="item_meta">%1$d-day streak \u00b7 %2$d days total</string>
+    <string name="default_habit_name">One thing a day</string>
+
+    <!-- 习惯详情 -->
+    <string name="detail_back">\u2039 All habits</string>
+    <string name="detail_btn_title">Done today</string>
+    <string name="detail_btn_sub_done">\u2713  Tap again to undo</string>
+    <string name="detail_btn_sub_todo">Tap here when you are done</string>
+    <string name="detail_status_done">You kept it up today. Well done.</string>
+    <string name="detail_status_todo">Not checked in yet. Do not forget this small thing today.</string>
+    <string name="detail_streak_label">Streak</string>
+    <string name="detail_total_label">Total days</string>
+    <string name="detail_swipe_hint">Swipe up for all records</string>
+    <string name="detail_rename_title">What is the thing you want to keep doing?</string>
+    <string name="detail_toast_streak">Checked in, %1$d-day streak \ud83d\udd25</string>
+    <string name="detail_toast_first">Checked in. Keep it going tomorrow</string>
+    <string name="detail_toast_undo">Today\u2019s check-in was removed</string>
+    <string name="detail_missing">This habit no longer exists</string>
+
+    <!-- 全部记录 -->
+    <string name="hist_title">All records</string>
+    <string name="hist_today">Today</string>
+    <string name="hist_seg_month">Month</string>
+    <string name="hist_seg_year">Year</string>
+    <string name="hist_seg_list">Day list</string>
+    <string name="hist_summary">%1$d days total \u00b7 %2$d-day streak \u00b7 %3$s</string>
+    <string name="hist_summary_none">no records yet</string>
+    <string name="hist_summary_first">earliest %1$s</string>
+    <string name="hist_month_title">%1$s  \u25be</string>
+    <string name="hist_month_stat">This month: %1$d days</string>
+    <string name="hist_tip_month">Tap the month to jump to any year; long-press \u2039 \u203a to page by year; tap any day to check in or undo</string>
+    <string name="hist_tip_year">A whole year at a glance: tap a month to open it and fill in missed days; the fuller the green, the better</string>
+    <string name="hist_tip_list">Day by day back from today; tap any row to check in or undo</string>
+    <string name="hist_year_sum">%1$d of %2$d days done \u00b7 %3$d%%</string>
+    <string name="hist_year_longest">Longest streak %1$d days \u00b7 started %2$s</string>
+    <string name="hist_year_longest_none">Longest streak 0 days \u00b7 started \u2014</string>
+    <string name="hist_legend_done">Done</string>
+    <string name="hist_legend_todo">Not done</string>
+    <string name="hist_future_day">That day has not come yet</string>
+    <string name="hist_future_month">That month has not come yet</string>
+    <string name="hist_newest_month">You are already at the latest month</string>
+    <string name="hist_day_checked">%1$s checked in \u2713</string>
+    <string name="hist_day_undone">%1$s check-in removed</string>
+    <string name="hist_picker_title">Jump to a year and month</string>
+    <string name="hist_picker_close">Close</string>
+    <string name="hist_list_note">%1$d days (%2$s \u2014 today)</string>
+    <string name="hist_list_end">This is the earliest record</string>
+    <string name="hist_list_end_more">For older records switch back to Month view, where you can also check in</string>
+    <string name="hist_pill_done">Done \u2713</string>
+    <string name="hist_pill_todo">Not yet</string>
+    <string name="hist_row_today">  today</string>
+    <string name="hist_no_habits">No habits yet</string>
+
+    <string name="week_mon">Mon</string>
+    <string name="week_tue">Tue</string>
+    <string name="week_wed">Wed</string>
+    <string name="week_thu">Thu</string>
+    <string name="week_fri">Fri</string>
+    <string name="week_sat">Sat</string>
+    <string name="week_sun">Sun</string>
+
+    <!-- 打卡热力图 -->
+    <string name="heat_title">Check-in heatmap</string>
+    <string name="heat_stat">Last %1$d days \u00b7 %2$d done \u00b7 %3$d%%</string>
+    <string name="heat_longest_window">Longest streak in the last 500 days: %1$s</string>
+    <string name="heat_longest_all">Longest streak ever: %1$s</string>
+    <string name="heat_run">%1$d days \u00b7 started %2$s</string>
+    <string name="heat_run_none">0 days \u00b7 started \u2014</string>
+    <string name="heat_legend_on">Checked in</string>
+    <string name="heat_legend_off">Not yet</string>
+    <string name="heat_tip">One column a week, one row a day; scroll sideways for earlier days; swipe down to go back</string>
+
+    <!-- 设置 -->
+    <string name="set_title">Settings</string>
+    <string name="set_appearance">APPEARANCE MODE</string>
+    <string name="set_mode_system">Follow system</string>
+    <string name="set_mode_system_desc">Turns dark when the system does</string>
+    <string name="set_mode_light">Always light</string>
+    <string name="set_mode_light_desc">Always use the light theme</string>
+    <string name="set_mode_dark">Always dark</string>
+    <string name="set_mode_dark_desc">Always use the deep green dark theme</string>
+    <string name="set_language">LANGUAGE</string>
+    <string name="set_lang_system">Follow system</string>
+    <string name="set_lang_system_desc">Use the system language</string>
+    <string name="set_lang_zh">\u4e2d\u6587\uff08\u7b80\u4f53\uff09</string>
+    <string name="set_lang_zh_desc">Always use Simplified Chinese</string>
+    <string name="set_lang_en">English</string>
+    <string name="set_lang_en_desc">Always use English</string>
+    <string name="set_accent_title">ACCENT COLOR (LIGHT THEME ONLY)</string>
+    <string name="set_accent_hint">Dark theme always uses the fixed mint accent</string>
+    <string name="set_bg_title">THEME BACKGROUND (LIGHT THEME ONLY)</string>
+    <string name="set_bg_hint">Backgrounds switch the page base, card stroke and empty cells as a set with the accent</string>
+    <string name="set_backup">DATA BACKUP</string>
+    <string name="set_export">Export all data</string>
+    <string name="set_export_desc">Writes a .txt backup, you choose where to save</string>
+    <string name="set_import">Import from backup</string>
+    <string name="set_import_desc">Pick a .txt exported before; merge or replace</string>
+    <string name="set_footer">Daily Habit v%1$s\nAll data is stored in the local SQLite database. No network, no upload.</string>
+    <string name="set_accent_saved">Saved. \u201c%1$s\u201d applies in light theme</string>
+    <string name="set_bg_saved">Saved. Background applies in light theme</string>
+    <string name="set_export_empty">No data yet, so the backup will be empty</string>
+    <string name="set_no_picker">No file picker available: %1$s</string>
+    <string name="set_read_failed">Could not read that file</string>
+    <string name="set_export_ok">Exported. Saved where you chose</string>
+    <string name="set_export_fail">Export failed: %1$s</string>
+    <string name="set_import_title">How should it be imported?</string>
+    <string name="set_import_msg">Merge: keep current data and combine records of same-named habits\nReplace: delete all habits and records first, then write the backup</string>
+    <string name="set_import_merge">Merge</string>
+    <string name="set_import_replace">Replace</string>
+    <string name="set_confirm_replace_title">Replace everything?</string>
+    <string name="set_confirm_replace_msg">All current habits and check-ins will be deleted and cannot be recovered.</string>
+    <string name="set_confirm_replace_ok">Replace</string>
+    <string name="set_import_failed">Import failed</string>
+    <string name="set_import_done">Import complete</string>
+    <string name="set_import_added_habits">\n\u00b7 %1$d habits added</string>
+    <string name="set_import_added_checks">\n\u00b7 %1$d check-ins added</string>
+    <string name="set_import_skipped">\n\u00b7 %1$d unrecognized lines skipped</string>
+    <string name="set_import_file_total">\n\nThe backup contains %1$d habits and %2$d records.</string>
+    <string name="set_import_replaced">Replaced with:</string>
+    <string name="set_import_merged">Merged:</string>
+
+    <!-- 备份文件 -->
+    <string name="backup_err_header">This is not a backup file of this app (header missing)</string>
+    <string name="backup_err_empty">The file contains no habits, nothing to import</string>
+    <string name="backup_unnamed">Untitled habit</string>
+    <string name="backup_comment_title"># Daily Habit \u00b7 data backup (plain text, readable in any editor)</string>
+    <string name="backup_comment_time"># Exported: %1$s</string>
+    <string name="backup_comment_format"># Format: HABIT tab habit-id tab name tab created | CHECK tab habit-id tab date(yyyy-MM-dd)</string>
+    <string name="backup_comment_count"># %1$d habits</string>
+    <string name="backup_file_prefix">daily-habit-backup-</string>
+
+    <!-- 主题色与背景名称 -->
+    <string name="accent_0">Forest Green</string>
+    <string name="accent_1">Sky Blue</string>
+    <string name="accent_2">Grape Purple</string>
+    <string name="accent_3">Sunset Orange</string>
+    <string name="accent_4">Sakura Pink</string>
+    <string name="accent_5">Lake Teal</string>
+
+    <string name="bg_0">Mint White</string>
+    <string name="bg_1">Sakura</string>
+    <string name="bg_2">Sky</string>
+    <string name="bg_3">Warm Sand</string>
+    <string name="bg_4">Lilac</string>
+    <string name="bg_5">Mist Gray</string>
+
+    <!-- 布局预览占位（运行时会被真实数据覆盖） -->
+    <string name="item_meta_placeholder">0-day streak &#183; 0 days total</string>
+    <string name="hist_summary_placeholder">0 days total</string>
+    <string name="hist_month_placeholder">December 2026</string>
+    <string name="hist_month_stat_placeholder">This month: 0 days</string>
+    <string name="detail_date_placeholder">Dec 19, Saturday</string>
+    <string name="heat_stat_placeholder">Last 500 days &#183; 0 done &#183; 0%</string>
+    <string name="heat_longest_placeholder">Longest streak in the last 500 days: 0 days</string>
+    <string name="heat_longest_all_placeholder">Longest streak ever: 0 days</string>
+    <string name="chevron_left" translatable="false">\u2039</string>
+    <string name="chevron_right" translatable="false">\u203a</string>
+    <string name="chevron_left_big" translatable="false">\u2039</string>
+    <string name="chevron_right_big" translatable="false">\u203a</string>
 </resources>

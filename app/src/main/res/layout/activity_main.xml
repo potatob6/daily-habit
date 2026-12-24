@@ -23,7 +23,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="我的坚持"
+                android:text="@string/main_title"
                 android:textColor="?attr/textMain"
                 android:textSize="24sp"
                 android:textStyle="bold"/>
@@ -36,7 +36,7 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:background="@drawable/bg_seg_off"
-                android:text="⚙ 设置"
+                android:text="@string/main_settings"
                 android:textColor="?attr/segText"
                 android:textSize="13sp"
                 android:clickable="true"
@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="共 0 个习惯"
+            android:text="@string/main_header_empty"
             android:textColor="?attr/textSub"
             android:textSize="12sp"/>
 
@@ -73,7 +73,7 @@
                     android:paddingBottom="20dp"
                     android:gravity="center"
                     android:lineSpacingExtra="6dp"
-                    android:text="还没有任何习惯\n点下面按钮添加第一个，比如「每天读书 20 分钟」"
+                    android:text="@string/main_empty"
                     android:textColor="?attr/textFaint"
                     android:textSize="13sp"/>
                 <LinearLayout
@@ -91,7 +91,7 @@
             android:layout_marginTop="10dp"
             android:gravity="center"
             android:background="@drawable/bg_btn_add"
-            android:text="＋  添加新习惯"
+            android:text="@string/main_add"
             android:textColor="?attr/accentDeep"
             android:textSize="16sp"
             android:textStyle="bold"

@@ -2,6 +2,7 @@ package com.doubao.habit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
@@ -12,8 +13,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /** 单个习惯的详情：大按钮打卡 + 连续/累计 + 进入全部记录。 */
 public class HabitDetailActivity extends Activity {
@@ -22,6 +21,7 @@ public class HabitDetailActivity extends Activity {
 
     private Db db;
     private int appliedTheme;
+    private String appliedLang;
     private long habitId;
     private Db.Habit habit;
     private TextView tvGoal, tvDate, tvBtnTitle, tvBtnSub, tvStreakNum, tvTotalNum, tvStatusLine;
@@ -37,16 +37,22 @@ public class HabitDetailActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         appliedTheme = Ui.themeRes(this);
+        appliedLang = Ui.lang(this);
         setContentView(R.layout.activity_habit_detail);
         db = Db.get(this);
         habitId = getIntent().getLongExtra(EXTRA_ID, -1);
         habit = db.habit(habitId);
         if (habit == null) {
-            Toast.makeText(this, "这个习惯已经不存在了", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.detail_missing, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -93,6 +99,10 @@ public class HabitDetailActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!appliedLang.equals(Ui.lang(this))) {
+            recreate();
+            return;
+        }
         if (Ui.themeRes(this) != appliedTheme) {
             recreate();
             return;
@@ -113,23 +123,24 @@ public class HabitDetailActivity extends Activity {
         boolean done = db.isDone(habitId, today);
 
         tvGoal.setText(habit.name);
-        tvDate.setText(today.format(DateTimeFormatter.ofPattern("M月d日 EEEE", Locale.CHINA)));
+        tvDate.setText(today.format(Ui.fmt(this, R.string.pattern_md_week)));
 
         if (done) {
             btnCircle.setBackgroundResource(R.drawable.bg_circle_done);
-            tvBtnTitle.setText("今日已完成");
-            tvBtnSub.setText("✓  再点一下可以取消");
+            tvBtnTitle.setText(R.string.detail_btn_title);
+            tvBtnSub.setText(R.string.detail_btn_sub_done);
             tvBtnTitle.setTextColor(Ui.col(this, R.attr.accentDeep));
             tvBtnSub.setTextColor(Ui.col(this, R.attr.textSub));
-            tvStatusLine.setText("今天已经坚持下来了，很好。");
+            tvBtnSub.setAlpha(1f);
+            tvStatusLine.setText(R.string.detail_status_done);
         } else {
             btnCircle.setBackgroundResource(R.drawable.bg_circle_todo);
-            tvBtnTitle.setText("今日已完成");
-            tvBtnSub.setText("做完之后点这里");
+            tvBtnTitle.setText(R.string.detail_btn_title);
+            tvBtnSub.setText(R.string.detail_btn_sub_todo);
             tvBtnTitle.setTextColor(Ui.col(this, R.attr.onAccent));
             tvBtnSub.setTextColor(Ui.col(this, R.attr.onAccent));
             tvBtnSub.setAlpha(0.85f);
-            tvStatusLine.setText("还没有打卡，别忘了今天这一件小事。");
+            tvStatusLine.setText(R.string.detail_status_todo);
         }
         tvStreakNum.setText(String.valueOf(db.streak(habitId)));
         tvTotalNum.setText(String.valueOf(db.total(habitId)));
@@ -141,10 +152,11 @@ public class HabitDetailActivity extends Activity {
         if (nowDone) {
             celebrate();
             int s = db.streak(habitId);
-            Toast.makeText(this, s > 1 ? "打卡成功，已连续 " + s + " 天 🔥" : "打卡成功，明天继续",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, s > 1
+                    ? getString(R.string.detail_toast_streak, s)
+                    : getString(R.string.detail_toast_first), Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this, "已取消今天的记录", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.detail_toast_undo, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -205,15 +217,15 @@ public class HabitDetailActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this)
-                .setTitle("这件要坚持的事是？")
+                .setTitle(R.string.detail_rename_title)
                 .setView(box)
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(R.string.save, (d, w) -> {
                     String name = input.getText().toString().trim();
                     if (name.isEmpty()) return;
                     db.renameHabit(habitId, name);
                     refresh();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 }

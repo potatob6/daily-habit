@@ -10,8 +10,8 @@ android {
         applicationId "com.doubao.habit"
         minSdk 26
         targetSdk 34
-        versionCode 20
-        versionName "3.8"
+        versionCode 21
+        versionName "3.9"
     }
 
     // 签名信息不写进仓库：优先环境变量（CI 用 secrets），其次本地 keystore.properties（已 gitignore）

@@ -6,7 +6,10 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.util.TypedValue;
 
-/** 主题与配色管理：两层配色（界面强调色 × 背景预设）+ 外观模式。 */
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/** 主题与配色管理：两层配色（界面强调色 × 背景预设）+ 外观模式 + 语言。 */
 public class Ui {
 
     private static final String PREF = "ui_prefs";
@@ -15,17 +18,25 @@ public class Ui {
     public static final int MODE_LIGHT = 1;
     public static final int MODE_DARK = 2;
 
+    /** 语言：跟随系统 / 强制中文 / 强制英文。 */
+    public static final String LANG_SYSTEM = "system";
+    public static final String LANG_ZH = "zh";
+    public static final String LANG_EN = "en";
+
     /** 第一层：界面强调色（按钮、勾选、日历绿点等）。 */
     public static final int[] ACCENTS = {
             0xFF22C55E, 0xFF3B82F6, 0xFF8B5CF6, 0xFFF97316, 0xFFEC4899, 0xFF14B8A6
     };
-    public static final String[] ACCENT_NAMES = {
-            "森林绿", "晴空蓝", "葡萄紫", "落日橙", "樱花粉", "湖水青"
+    /** 强调色名称的字符串资源（按语言本地化）。 */
+    private static final int[] ACCENT_NAME_RES = {
+            R.string.accent_0, R.string.accent_1, R.string.accent_2,
+            R.string.accent_3, R.string.accent_4, R.string.accent_5
     };
 
     /** 第二层：背景预设（页面底色 + 卡片描边 + 空格子底色的成套搭配）。 */
-    public static final String[] BG_NAMES = {
-            "薄荷白", "樱粉", "天青", "暖沙", "淡紫", "雾灰"
+    private static final int[] BG_NAME_RES = {
+            R.string.bg_0, R.string.bg_1, R.string.bg_2,
+            R.string.bg_3, R.string.bg_4, R.string.bg_5
     };
     public static final int[] BG_TOP = {
             0xFFE9F8F1, 0xFFFDEFF4, 0xFFE9F3FB, 0xFFFBF1E4, 0xFFF1EDFD, 0xFFF0F2F2
@@ -67,11 +78,59 @@ public class Ui {
 
     public static int bgIndex(Context c) {
         int i = sp(c).getInt("bg", 0);
-        return (i >= 0 && i < BG_NAMES.length) ? i : 0;
+        return (i >= 0 && i < BG_TOP.length) ? i : 0;
     }
 
     public static void setBgIndex(Context c, int i) {
         sp(c).edit().putInt("bg", i).apply();
+    }
+
+    public static String accentName(Context c, int i) {
+        return c.getString(ACCENT_NAME_RES[Math.max(0, Math.min(ACCENT_NAME_RES.length - 1, i))]);
+    }
+
+    public static String bgName(Context c, int i) {
+        return c.getString(BG_NAME_RES[Math.max(0, Math.min(BG_NAME_RES.length - 1, i))]);
+    }
+
+    // ---------------- 语言 ----------------
+
+    public static String lang(Context c) {
+        String l = sp(c).getString("lang", LANG_SYSTEM);
+        if (LANG_ZH.equals(l) || LANG_EN.equals(l)) return l;
+        return LANG_SYSTEM;
+    }
+
+    public static void setLang(Context c, String lang) {
+        sp(c).edit().putString("lang", lang).apply();
+    }
+
+    /** 当前界面实际使用的 Locale（跟随系统时取系统首选语言）。 */
+    public static Locale locale(Context c) {
+        String l = lang(c);
+        if (LANG_ZH.equals(l)) return Locale.SIMPLIFIED_CHINESE;
+        if (LANG_EN.equals(l)) return Locale.ENGLISH;
+        Configuration conf = c.getResources().getConfiguration();
+        return conf.getLocales().isEmpty() ? Locale.getDefault() : conf.getLocales().get(0);
+    }
+
+    /**
+     * 在 Activity.attachBaseContext 里包一层：用户选了固定语言时，
+     * 用只改了 locale 的 Configuration 重建 Context，这样 resources 就会取对应语言的字符串。
+     */
+    public static Context wrap(Context base) {
+        String l = lang(base);
+        if (LANG_SYSTEM.equals(l)) return base;
+        Locale loc = LANG_EN.equals(l) ? Locale.ENGLISH : Locale.SIMPLIFIED_CHINESE;
+        Configuration conf = new Configuration(base.getResources().getConfiguration());
+        conf.setLocale(loc);
+        conf.setLayoutDirection(loc);
+        return base.createConfigurationContext(conf);
+    }
+
+    /** 按当前语言取日期格式（pattern 来自 strings.xml，可用 Locale 区分写法）。 */
+    public static DateTimeFormatter fmt(Context c, int patternRes) {
+        return DateTimeFormatter.ofPattern(c.getString(patternRes), locale(c));
     }
 
     /** 当前是否应该用深色：常驻深色 → 是；常驻浅色 → 否；跟随系统 → 看系统 uiMode。 */
@@ -138,13 +197,5 @@ public class Ui {
         float v = Math.abs(velocityPxPerSec);
         if (v < 1f) return 200L;
         return (long) Math.max(90f, Math.min(320f, distancePx / v * 1000f));
-    }
-
-    public static String modeName(int mode) {
-        switch (mode) {
-            case MODE_LIGHT: return "常驻浅色";
-            case MODE_DARK: return "常驻深色";
-            default: return "跟随系统";
-        }
     }
 }

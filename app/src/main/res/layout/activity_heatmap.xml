@@ -26,7 +26,7 @@
                 android:layout_gravity="start|center_vertical"
                 android:gravity="center_vertical"
                 android:paddingEnd="16dp"
-                android:text="‹ 返回"
+                android:text="@string/back"
                 android:textColor="?attr/accentDeep"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="打卡热力图"
+                android:text="@string/heat_title"
                 android:textColor="?attr/textMain"
                 android:textSize="17sp"
                 android:textStyle="bold"/>
@@ -58,7 +58,7 @@
                 android:id="@+id/tvHabitName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="每天坚持一件事"
+                android:text="@string/item_name_placeholder"
                 android:textColor="?attr/textMain"
                 android:textSize="17sp"
                 android:textStyle="bold"/>
@@ -68,7 +68,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="最近 500 天 · 完成 0 天 · 0%"
+                android:text="@string/heat_stat_placeholder"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
 
@@ -77,7 +77,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="最近 500 天最长持续 0 天 · 起始于 —"
+                android:text="@string/heat_longest_placeholder"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
 
@@ -86,7 +86,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="历史最长持续 0 天 · 起始于 —"
+                android:text="@string/heat_longest_all_placeholder"
                 android:textColor="?attr/textSub"
                 android:textSize="12sp"/>
         </LinearLayout>
@@ -131,7 +131,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="已打卡"
+                    android:text="@string/heat_legend_on"
                     android:textColor="?attr/textFaint"
                     android:textSize="10sp"/>
 
@@ -145,7 +145,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="未打卡"
+                    android:text="@string/heat_legend_off"
                     android:textColor="?attr/textFaint"
                     android:textSize="10sp"/>
             </LinearLayout>
@@ -161,7 +161,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:gravity="center"
-            android:text="一列一周 · 一行一天，左右滑动看更早的日子；下滑返回全部记录"
+            android:text="@string/heat_tip"
             android:textColor="?attr/textSub"
             android:textSize="12sp"/>
     </LinearLayout>

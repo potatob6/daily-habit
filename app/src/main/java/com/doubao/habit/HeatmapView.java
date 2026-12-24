@@ -77,6 +77,11 @@ public class HeatmapView extends View {
         setMeasuredDimension(resolveSize(w, widthSpec), resolveSize(h, heightSpec));
     }
 
+    /** 月份标签按当前语言渲染：中文「1月」、英文「Jan」。 */
+    private String monthLabel(LocalDate d) {
+        return d.format(Ui.fmt(getContext(), R.string.pattern_month_abbr));
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (cols <= 0 || first == null) return;
@@ -90,7 +95,7 @@ public class HeatmapView extends View {
                 LocalDate d = weekStart.plusDays(k);
                 if (d.isBefore(first) || d.isAfter(last)) continue;
                 if (d.getDayOfMonth() == 1) {
-                    canvas.drawText(d.getMonthValue() + "月", c * colW,
+                    canvas.drawText(monthLabel(d), c * colW,
                             labelH - 4 * getResources().getDisplayMetrics().density, labelPaint);
                     break;
                 }
