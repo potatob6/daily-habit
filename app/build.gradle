@@ -10,16 +10,29 @@ android {
         applicationId "com.doubao.habit"
         minSdk 26
         targetSdk 34
-        versionCode 16
-        versionName "3.4"
+        versionCode 20
+        versionName "3.8"
+    }
+
+    // 签名信息不写进仓库：优先环境变量（CI 用 secrets），其次本地 keystore.properties（已 gitignore）
+    def keyProps = new Properties()
+    def keyPropsFile = rootProject.file("keystore.properties")
+    if (keyPropsFile.exists()) {
+        keyPropsFile.withInputStream { keyProps.load(it) }
+    }
+    def signVal = { String envKey, String propKey, String fallback ->
+        def v = System.getenv(envKey)
+        if (v == null || v.trim().isEmpty()) v = keyProps.getProperty(propKey)
+        if (v == null || v.trim().isEmpty()) v = fallback
+        return v
     }
 
     signingConfigs {
         release {
-            storeFile file("../keystore/dailyhabits.jks")
-            storePassword "habit123456"
-            keyAlias "dailyhabits"
-            keyPassword "habit123456"
+            storeFile file(signVal("KEYSTORE_PATH", "storeFile", "../keystore/dailyhabits.jks"))
+            storePassword signVal("KEYSTORE_PASSWORD", "storePassword", "")
+            keyAlias signVal("KEY_ALIAS", "keyAlias", "dailyhabits")
+            keyPassword signVal("KEY_PASSWORD", "keyPassword", "")
         }
     }
 
@@ -27,7 +40,8 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
-            signingConfig signingConfigs.release
+            // 有口令才签名；否则产出 unsigned 包（本地未配密钥时的兜底）
+            signingConfig signingConfigs.release.storePassword ? signingConfigs.release : null
         }
     }
 

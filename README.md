@@ -1,12 +1,12 @@
-# 每日坚持 v3.4（Android）
+# 每日坚持 v3.8（Android）
 
 多习惯打卡 App：可以添加多个每日习惯，每个习惯独立打卡、独立统计；全部历史日期都能查看和补卡。
 纯本地 SQLite 存储，无网络权限、无广告、无账号。
 
 ## 安装
-- 包名：`com.doubao.habit`　版本：3.4（versionCode 16）
+- 包名：`com.doubao.habit`　版本：3.8（versionCode 20）
 - 最低系统：Android 8.0（API 26），targetSdk 34
-- 文件：`每日坚持-v3.4-release.apk`（release 构建 + v2 签名，`apksigner verify` 通过）
+- 文件：`每日坚持-v3.8-release.apk`（release 构建 + v2 签名，`apksigner verify` 通过）
 - 与 v1.0 同一个签名证书，可以直接覆盖安装，**v1.0 的打卡记录会自动迁移进 SQLite**。
 
 ## 界面与操作
@@ -19,6 +19,7 @@
    - 详情页底部不再是「全部记录」按钮：底部有一条拖拽把手 + 「上滑查看全部记录」提示，**整页上滑**即进入全部记录（跟随手指位移，超出后带阻尼，松手位移过 30% 屏高或上滑速度 >900px/s 时触发；未触发则弹回原位）
 2. **全部记录**（三个视图，可切换：月历 / 全年 / 逐日列表）
    - **下滑返回**：整页向下拖动即可跟手滑回详情页（顶部有一条小把手作为提示），松手时位移过 32% 屏高或下滑速度 >1100px/s 关闭、否则弹回；只有在滚动区域已经滑到顶部时才会接管手势，所以不会和列表滚动冲突
+   - **上滑进入「打卡热力图」**：在全部记录页继续向上滑（把页面往上推），进入第三层页面；退回也是下滑，手势与转场规范同前
    - **转场速度跟随手速**：进出两页的动画时长 = 屏高 ÷ 松手速度（10 档线性动画：120/160/200/250/300/360/430/500/580/660ms），所以甩得越快页面跑得越快，匀速位移与手指速度一致；没触发翻页时的回弹也用"位移 ÷ 速度"定时长
    - **月历**：任意年月的完整日历，某天有记录就标绿；`‹` `›` 向前翻月，
      未来的日期不可点。点任意一天 = 补卡 / 取消，没有时间限制。
@@ -32,8 +33,17 @@
    - **逐日列表**：从今天往前逐日列出（按月份分组），每行「已完成 ✓ / 未打卡」，点行即切换；
      分页加载——先铺 **50 行**，滑到底部再追加 50 行，直到最早记录（最多 800 天），底部有「已经到底了」提示；
      点某一行打卡只刷新那一行，不会把滚动位置弹回顶部
-     最多铺 800 天，更早的用月历看。
    - 顶部汇总：累计天数、连续天数、最早记录日期。
+
+3. **打卡热力图**（全部记录页上滑进入，第三层页面）
+   - 最近 500 天，GitHub 提交热力图式的大网格：一列一周、一行一天（周一在最上），左右滑动看更早
+   - 只区分「打卡 / 未打卡」两态，不做颜色深浅；已打卡填强调色，未打卡填浅灰
+   - 列顶自动标注月份（某周含 1 号就标）；标题栏居中，左上角 `‹ 返回`
+   - 头部三行信息，两套连续天数口径用文字明确区分：
+     - `最近 500 天 · 完成 N 天 · X%`
+     - `最近 500 天最长持续 A 天 · 起始于 YYYY年M月D日`（与网格同区间，滑动窗口、可跨年）
+     - `历史最长持续 B 天 · 起始于 YYYY年M月D日`（有史以来全部记录，可能早于这 500 天）
+   - 进场自动对齐到最右（最新日期）；下滑或点返回回到全部记录
 
 ## 打卡动画
 打卡成功时，从按钮位置向上扇形炸开 110 片彩旗（长条纸片），带重力下落、
@@ -122,8 +132,28 @@ cd DailyHabit
 APK 输出在 `app/build/outputs/apk/release/app-release.apk`。
 
 ## 签名
-`keystore/dailyhabits.jks`，alias `dailyhabits`，store/key 口令均为 `habit123456`，有效期 30 年。
-同一个 keystore 才能覆盖升级；上架商店请换自己的正式签名。
+签名信息**不随仓库分发**：`keystore/dailyhabits.jks` 与 `keystore.properties` 均在 `.gitignore` 里，
+仓库历史中也已清除（见 `git log --all --name-only`，不含任何 `.jks` / `.apk`）。
+
+- **本地构建**：把 keystore 放回 `keystore/dailyhabits.jks`，并在根目录建 `keystore.properties`：
+
+  ```properties
+  storeFile=../keystore/dailyhabits.jks
+  storePassword=<你的口令>
+  keyAlias=dailyhabits
+  keyPassword=<你的口令>
+  ```
+
+  没有这份配置时 `assembleRelease` 会产出 **unsigned** 包，而不是构建失败。
+- **CI 构建**：在仓库 Secrets 里配置三项——`KEYSTORE_BASE64`（`base64 -w0 keystore/dailyhabits.jks` 的输出）、
+  `KEYSTORE_PASSWORD`、`KEY_PASSWORD`（若 alias 不是 `dailyhabits`，再配 `KEY_ALIAS`）。
+  workflow 会在 runner 的临时目录还原密钥，用完即随环境销毁。
+- 同一个 keystore 才能覆盖升级（数据不丢）；证书 DN `CN=DailyHabit`，SHA-256 指纹
+  `29f56edc…617a`，请自行离线备份 `.jks` 与口令——**一旦丢失，已安装用户无法再接收更新**。
+
+## 产物
+- 仓库**不追踪**任何 APK / AAB：`.gitignore` 已忽略 `*.apk`、`*.aab`、`*.apk.sha256`、`*.idsig`
+- 交付物由 CI 产出：push 到 main 得到 artifact `android-arm64-apk`；打 `v*` 标签会创建 Release 并挂上 `android-arm64.apk`
 
 ## 源码结构
 ```
@@ -132,6 +162,9 @@ app/src/main/java/com/doubao/habit/
 ├── MainActivity.java        习惯清单 / 新增 / 重命名 / 删除
 ├── HabitDetailActivity.java 单习惯详情（大按钮打卡）
 ├── SwipeUpLayout.java       可上滑的容器（详情页：上滑进全部记录）
-├── SwipeDismissLayout.java  可下滑关闭的容器（全部记录页：下滑回详情页）
+├── SwipeDismissLayout.java  可下滑关闭的容器（全部记录/热力图页：下滑返回）
+├── SwipeNavLayout.java      上下双向翻页容器（全部记录页：上滑进热力图、下滑回详情）
+├── HeatmapActivity.java     打卡热力图（最近 500 天网格）
+├── HeatmapView.java         热力图自绘（72 列 × 7 行，Canvas 绘制）
 └── HistoryActivity.java     全部记录（月历 + 逐日列表，任意补卡）
 ```

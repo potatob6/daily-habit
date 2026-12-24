@@ -2,6 +2,7 @@ package com.doubao.habit;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -49,8 +50,9 @@ public class HistoryActivity extends Activity {
             segCalendar, segYear, segList, btnNextMonth;
     private View spBottom;
     private View content;
-    private SwipeDismissLayout swipeRoot;
+    private SwipeNavLayout swipeRoot;
     private int maxDrag;
+    private int upDrag;
     private float releaseVelocity;   // 松手速度，决定退场动画时长
 
     private LocalDate listToday, listStart, listCursor;   // 逐日列表：今天 / 最早 / 下一行待渲染的日期
@@ -112,28 +114,43 @@ public class HistoryActivity extends Activity {
         spBottom = findViewById(R.id.spBottom);
 
         content = findViewById(R.id.content);
-        swipeRoot = findViewById(R.id.swipeRoot);
+        swipeRoot = (SwipeNavLayout) findViewById(R.id.swipeRoot);
         maxDrag = Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f);
+        upDrag = Math.round(getResources().getDisplayMetrics().heightPixels * 0.30f);
 
-        swipeRoot.setListener(new SwipeDismissLayout.Listener() {
+        // 上下双向：向下 = 回详情页，向上 = 进打卡热力图
+        swipeRoot.setListener(new SwipeNavLayout.Listener() {
             @Override
             public void onDrag(float dyTotal) {
-                float d = Math.max(0f, dyTotal);                        // 只允许向下
-                if (d > maxDrag) d = maxDrag + (d - maxDrag) * 0.35f;    // 越界后阻尼
+                float limit = dyTotal < 0 ? upDrag : maxDrag;            // 向上阈值比向下小一点
+                float d = dyTotal;
+                if (Math.abs(d) > limit) {
+                    d = (d < 0 ? -limit : limit) + (d - (d < 0 ? -limit : limit)) * 0.35f;  // 越界阻尼
+                }
                 content.setTranslationY(d);
-                content.setAlpha(1f - d / (float) maxDrag * 0.35f);
+                content.setAlpha(1f - Math.abs(d) / limit * 0.35f);
             }
 
             @Override
             public void onReleased(float dyTotal, float velocityY) {
-                boolean go = dyTotal > maxDrag * 0.32f || velocityY > 1100f;
-                if (go) {
-                    releaseVelocity = velocityY;
-                    finish();
+                if (dyTotal < 0) {
+                    boolean go = dyTotal < -upDrag * 0.3f || velocityY < -900f;
+                    if (go) openHeatmap(velocityY);
+                    else springBack(dyTotal, velocityY);
                 } else {
-                    content.animate().translationY(0f).alpha(1f)
-                            .setDuration(Ui.springDur(velocityY, Math.abs(dyTotal))).start();
+                    boolean go = dyTotal > maxDrag * 0.32f || velocityY > 1100f;
+                    if (go) {
+                        releaseVelocity = velocityY;
+                        finish();
+                    } else {
+                        springBack(dyTotal, velocityY);
+                    }
                 }
+            }
+
+            private void springBack(float dyTotal, float velocityY) {
+                content.animate().translationY(0f).alpha(1f)
+                        .setDuration(Ui.springDur(velocityY, Math.abs(dyTotal))).start();
             }
         });
 
@@ -195,6 +212,15 @@ public class HistoryActivity extends Activity {
                 : R.anim.slide_down_out;
         releaseVelocity = 0f;
         overridePendingTransition(R.anim.stay, out);
+    }
+
+    /** 上滑到位：进入打卡热力图，页面从下往上滑入（时长按手速算）。 */
+    private void openHeatmap(float velocityY) {
+        Intent i = new Intent(this, HeatmapActivity.class);
+        i.putExtra(HeatmapActivity.EXTRA_ID, habitId);
+        startActivity(i);
+        int h = getResources().getDisplayMetrics().heightPixels;
+        overridePendingTransition(Ui.speedAnim(this, "up_in_", velocityY, h), R.anim.stay);
     }
 
     private void styleSeg(TextView v, boolean on) {
