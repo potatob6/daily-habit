@@ -32,13 +32,64 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      # 说明：不再使用 android-actions/setup-android@v3。
+      # 该 action 内部会执行 sdkmanager --install "tools"，而 "tools" 这个旧包已从
+      # Android 官方 SDK 仓库移除；runner 镜像自带 cmdline-tools 16.0 时必然抛
+      #   Warning: Failed to find package 'tools'
+      #   Error: The process '.../sdkmanager' failed with exit code 1
+      # ubuntu-latest runner 本身已预装 Android SDK（含 platform-tools / build-tools），
+      # 这里直接用环境里的 sdkmanager 补齐本项目需要的 34 版本即可。
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK" ]; then
+            echo "::error:: 未找到 Android SDK 目录（$SDK）"
+            exit 1
+          fi
+          {
+            echo "ANDROID_HOME=$SDK"
+            echo "ANDROID_SDK_ROOT=$SDK"
+            echo "ANDROID_SDK=$SDK"
+          } >> "$GITHUB_ENV"
+          # 显式写给 AGP，避免 runner 环境变量缺失时找不到 SDK
+          echo "sdk.dir=$SDK" > local.properties
+          echo "SDK = $SDK"
+          ls "$SDK"
 
       - name: Install SDK platform & build-tools
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          echo "ANDROID_HOME=$ANDROID_HOME"
+          set -uo pipefail
+          SDK="$ANDROID_HOME"
+          # 兼容 cmdline-tools 的不同目录布局（latest / 16.0 / 版本号），挑最新的一个
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "${SDKM:-}" ] || [ ! -x "$SDKM" ]; then
+            echo "::warning:: 未找到 sdkmanager，直接使用镜像预装的 SDK 组件"
+          else
+            echo "sdkmanager = $SDKM"
+            "$SDKM" --version 2>&1 | tail -1 || true
+            # 接受许可；yes 被 SIGPIPE 提前关闭不算失败
+            ( yes 2>/dev/null || true ) | "$SDKM" --licenses > /dev/null 2>&1 || true
+            # 安装做成非致命：runner 镜像通常已预装 34 版组件，
+            # 仓库抖动/网络失败时不应该直接阻断出包，由下方硬校验兜底
+            ( yes 2>/dev/null || true ) | "$SDKM" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /tmp/sdkm.log 2>&1
+            rc=$?
+            tail -6 /tmp/sdkm.log 2>/dev/null || true
+            if [ "$rc" -ne 0 ]; then
+              echo "::warning:: sdkmanager 退出码 $rc，改为使用镜像预装组件（下方仍会硬校验）"
+            fi
+          fi
+          echo "===== 组件校验 ====="
+          if [ ! -x "$SDK/build-tools/34.0.0/aapt2" ]; then
+            echo "::error:: build-tools;34.0.0 不可用，现有版本：$(ls "$SDK/build-tools" 2>/dev/null | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ ! -d "$SDK/platforms/android-34" ]; then
+            echo "::error:: platforms;android-34 不可用，现有平台：$(ls "$SDK/platforms" 2>/dev/null | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "build-tools: $(ls "$SDK/build-tools" | tr '\n' ' ')"
+          echo "platforms:   $(ls "$SDK/platforms" | tr '\n' ' ')"
 
       - name: Make gradlew executable
         run: chmod +x gradlew
